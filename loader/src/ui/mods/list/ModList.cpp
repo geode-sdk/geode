@@ -102,8 +102,7 @@ bool ModList::init(ModListSource* src, CCSize const& size, bool searchingDev) {
         m_updateCountLabel->setScale(.35f);
         m_updateCountLabel->setBreakWords(true);
         m_updateCountLabel->setMaxWidth(((size.width / 2.0f) - 30.0f) / m_updateCountLabel->getScale());
-        m_updateCountLabel->setAnchorPoint({0.0f, 0.5f});
-        m_updateAllContainer->addChildAtPosition(m_updateCountLabel, Anchor::Left, {10.0f, 0.0f}, {0.0f, 0.0f});
+        m_updateAllContainer->addChildAtPosition(m_updateCountLabel, Anchor::Left, {10.0f, 0.0f}, {0.0f, 0.5f});
 
         m_updateAllMenu = CCNode::create();
         m_updateAllMenu->setID("update-all-menu");
@@ -185,8 +184,7 @@ bool ModList::init(ModListSource* src, CCSize const& size, bool searchingDev) {
             errorsLabel->setScale(.35f);
             errorsLabel->setBreakWords(true);
             errorsLabel->setMaxWidth(((size.width / 2.0f) - 30.0f) / errorsLabel->getScale());
-            errorsLabel->setAnchorPoint({0.0f, 0.5f});
-            m_errorsContainer->addChildAtPosition(errorsLabel, Anchor::Left, {10.0f, 0.0f}, {});
+            m_errorsContainer->addChildAtPosition(errorsLabel, Anchor::Left, {10.0f, 0.0f}, {0.f, 0.5f});
 
             auto errorsMenu = CCNode::create();
             errorsMenu->setID("errors-menu");
