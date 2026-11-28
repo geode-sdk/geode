@@ -37,7 +37,7 @@ namespace geode {
         Alphabetic   = Lowercase | Uppercase,                        // Allow letters (a-z, A-Z)
         Alphanumeric = Alphabetic | Uint,                            // Allow letters, numbers (a-z, A-Z, 0-9)
         ID           = Lowercase | Uint | Hyphen | Underscore | Dot, // Allow letters, numbers, dashes, underscores, and dots (a-z, 0-9, - _ .)
-        Name         = Alphabetic | Underscore | Space,              // Allow word-like characters & spaces (a-z, A-Z, _ (space))
+        Name         = Alphabetic | Underscore | Space | Uint,       // Allow word-like characters, spaces & numbers (a-z, A-Z, 0-9, _ (space))
         Base64Normal = Alphanumeric | Plus | Slash | Equals,         // Allow a non-URL-safe Base64 number
         Base64URL    = Alphanumeric | Plus | Underscore | Equals,    // Allow a URL-safe Base64 number
 
@@ -68,11 +68,11 @@ namespace geode {
             Scale, // Overflow is scaled down to fit
         };
 
-        struct FocusEvent : GlobalEvent<FocusEvent, bool(TextInput* sender, FocusState), bool(), TextInput*, FocusState> {
+        struct FocusEvent : GlobalEvent<FocusEvent, bool(), void(TextInput* sender, FocusState state)> {
             using GlobalEvent::GlobalEvent;
         };
 
-        struct TextChangedEvent : GlobalEvent<TextChangedEvent, bool(TextInput* sender, std::string const& value), bool(std::string const& value), TextInput*> {
+        struct TextChangedEvent : GlobalEvent<TextChangedEvent, bool(std::string const& value), void(TextInput* sender)> {
             using GlobalEvent::GlobalEvent;
         };
 
@@ -215,6 +215,18 @@ namespace geode {
 
         /// Get the current value of the input
         std::string const& getString() const;
+
+        /// Set the cursor position to index. Negative values are relative to the end of the string.
+        void setCursorPos(int pos);
+
+        /// Get current cursor position
+        int getCursorPos() const;
+
+        /// Get the selected text substring. Empty if no selection.
+        std::string_view getSelectedText() const;
+
+        /// Set the selection range. Negative values are relative to the end of the string.
+        void setSelection(int start, int end);
 
         /// Focus this input (activate the cursor)
         void focus();
