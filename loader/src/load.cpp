@@ -207,7 +207,7 @@ int geodeEntry(void* platformData) {
         // put it in a task so that it doesn't slow down launch times
         async::runtime().spawnBlocking<void>([logMaxAge] {
             if (auto e = log::Logger::get()->deleteOldLogs(asp::Duration::fromDays(logMaxAge)).err()) {
-                log::error("Unable to delete old logs: {}", e);
+                log::error("Unable to delete old logs: {}", *e);
             }
         });
     }
