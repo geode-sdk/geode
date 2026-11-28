@@ -155,7 +155,7 @@ public:
 
     // @note Robtop Addition
     CCRect m_tTextureRect;
-#ifdef GEODE_IS_ANDROID
+#if defined(GEODE_IS_ANDROID) || defined(GEODE_IS_IOS)
     // @note Robtop Addition
     float m_unkFloat;
 #endif
