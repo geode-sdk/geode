@@ -97,7 +97,7 @@ bool ModList::init(ModListSource* src, CCSize const& size, bool searchingDev) {
 
         m_updateAllContainer->addChildAtPosition(m_updateAllBG, Anchor::Center);
 
-        m_updateCountLabel = Label::create("", "bigFont.fnt");
+        m_updateCountLabel = Label::createRich("", "bigFont.fnt");
         m_updateCountLabel->setID("update-count-label");
         m_updateCountLabel->setScale(.35f);
         m_updateCountLabel->setBreakWords(true);
