@@ -5,13 +5,12 @@ using namespace geode::prelude;
 
 class ButtonBackgroundSprite::Impl {
 public:
-    NineSlice* bg = nullptr;
-    Label* label = nullptr;
-    CCNode* node = nullptr;
+    Ref<NineSlice> bg = nullptr;
+    Ref<Label> label = nullptr;
+    Ref<CCNode> node = nullptr;
 
     std::string bgTexture = "GJ_button_01.png";
     bool bgTextureIsFrame = false;
-    std::string text;
     std::string font = "goldFont.fnt";
     NodeAlignment nodeAlignment = NodeAlignment::Left;
 
@@ -28,7 +27,7 @@ public:
 
     Padding padding = {4.f, 4.f, 4.f, 4.f};
     float gap = 5.f;
-    CrossAxisAlignment lineAlignment = CrossAxisAlignment::Center;
+    AxisAlignment lineAlignment = AxisAlignment::Center;
 };
 
 ButtonBackgroundSprite::ButtonBackgroundSprite() : m_impl(std::make_unique<Impl>()) {}
@@ -179,9 +178,9 @@ ButtonBackgroundSprite::NodeAlignment ButtonBackgroundSprite::getNodeAlignment()
     return m_impl->nodeAlignment;
 }
 
-void ButtonBackgroundSprite::setString(char const* label) {
+void ButtonBackgroundSprite::setString(std::string label) {
     if (m_impl->label) {
-        m_impl->label->setText(label);
+        m_impl->label->setText(std::move(label));
     }
     else {
         m_impl->label = Label::create(label, m_impl->font);
@@ -199,7 +198,7 @@ void ButtonBackgroundSprite::setString(char const* label) {
     updateElements();
 }
 
-char const* ButtonBackgroundSprite::getString() {
+ZStringView ButtonBackgroundSprite::getString() {
     return m_impl->label ? m_impl->label->getString() : "";
 }
 
@@ -217,12 +216,12 @@ Label* ButtonBackgroundSprite::getLabel() const {
     return m_impl->label;
 }
 
-void ButtonBackgroundSprite::setFont(ZStringView font) {
+void ButtonBackgroundSprite::setFont(std::string font) {
     if (m_impl->label) {
         m_impl->label->setFont(font);
     }
 
-    m_impl->font = font;
+    m_impl->font = std::move(font);
 
     updateElements();
 }
@@ -341,13 +340,13 @@ float ButtonBackgroundSprite::getGap() const {
     return m_impl->gap;
 }
 
-void ButtonBackgroundSprite::setLineAlignment(CrossAxisAlignment alignment) {
+void ButtonBackgroundSprite::setLineAlignment(AxisAlignment alignment) {
     m_impl->lineAlignment = alignment;
 
     updateElements();
 }
 
-CrossAxisAlignment ButtonBackgroundSprite::getLineAlignment() const {
+AxisAlignment ButtonBackgroundSprite::getLineAlignment() const {
     return m_impl->lineAlignment;
 }
 
@@ -399,7 +398,7 @@ void ButtonBackgroundSprite::updateElements() {
         ->setAxis((m_impl->nodeAlignment == NodeAlignment::Top || m_impl->nodeAlignment == NodeAlignment::Bottom) ? Axis::Column : Axis::Row)
         ->setGap(m_impl->gap)
         ->setPadding(m_impl->padding)
-        ->setCrossAxisLineAlignment(static_cast<AxisAlignment>(std::to_underlying(m_impl->lineAlignment)))
+        ->setCrossAxisLineAlignment(m_impl->lineAlignment)
         ->setAxisAlignment(AxisAlignment::Center)
         ->setAutoGrowAxis(0.f)
         ->setDefaultScaleLimits(0.1f, 1.f)

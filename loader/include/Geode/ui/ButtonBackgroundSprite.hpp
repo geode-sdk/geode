@@ -11,7 +11,7 @@ namespace geode {
     /*
      * ButtonSprite but cool
      */
-    class GEODE_DLL ButtonBackgroundSprite : public cocos2d::CCNodeRGBA, public cocos2d::CCLabelProtocol {
+    class GEODE_DLL ButtonBackgroundSprite : public cocos2d::CCNodeRGBA {
         class Impl;
         std::unique_ptr<Impl> m_impl;
     protected:
@@ -49,9 +49,9 @@ namespace geode {
         void setNodeAlignment(NodeAlignment alignment);
         NodeAlignment getNodeAlignment() const;
 
-        void setString(char const* label) override;
-        char const* getString() override;
-        void setFont(ZStringView font);
+        void setString(std::string label);
+        ZStringView getString();
+        void setFont(std::string font);
         ZStringView getFont() const;
         /*
          * Remove the label on a button or do nothing if label is unset
@@ -111,8 +111,8 @@ namespace geode {
         /**
          * Like AxisLayout::setCrossLineAlignment
          */
-        void setLineAlignment(CrossAxisAlignment alignment);
-        CrossAxisAlignment getLineAlignment() const;
+        void setLineAlignment(AxisAlignment alignment);
+        AxisAlignment getLineAlignment() const;
 
         void setColor(cocos2d::ccColor3B const& color) override;
         void setOpacity(GLubyte opacity) override;
