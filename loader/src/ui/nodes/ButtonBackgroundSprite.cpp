@@ -354,7 +354,7 @@ void ButtonBackgroundSprite::setColor(cocos2d::ccColor3B const& color) {
     if (m_impl->bg) {
         m_impl->bg->setColor(color);
     }
-    if (auto rgba = typeinfo_cast<CCNodeRGBA*>(m_impl->node)) {
+    if (auto rgba = typeinfo_cast<CCNodeRGBA*>(m_impl->node.data())) {
         rgba->setColor(color);
     }
     if (m_impl->label) {
@@ -368,7 +368,7 @@ void ButtonBackgroundSprite::setOpacity(GLubyte opacity) {
     if (m_impl->bg) {
         m_impl->bg->setOpacity(opacity);
     }
-    if (auto rgba = typeinfo_cast<CCNodeRGBA*>(m_impl->node)) {
+    if (auto rgba = typeinfo_cast<CCNodeRGBA*>(m_impl->node.data())) {
         rgba->setOpacity(opacity);
     }
     if (m_impl->label) {
