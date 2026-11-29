@@ -114,7 +114,6 @@ bool NumberInputPopup::init(double defValue, std::string title, ZStringView bg, 
 
     m_impl->m_slider = SliderNode::create([this](auto, float value){
         m_impl->m_value = value;
-        log::info("hold {}", value);
     });
     m_impl->m_slider->setID("slider");
     m_impl->m_slider->setScale(0.75f);
@@ -124,7 +123,6 @@ bool NumberInputPopup::init(double defValue, std::string title, ZStringView bg, 
 
     m_impl->m_slider->setReleaseCallback([this](auto, float value) {
         this->setValue(value);
-        log::info("rel {}", value);
     });
     
     m_mainLayer->addChildAtPosition(m_impl->m_slider, Anchor::Center, {0.0f, -20.0f});
