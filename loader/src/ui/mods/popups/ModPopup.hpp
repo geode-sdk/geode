@@ -6,9 +6,8 @@
 #include <Geode/ui/Button.hpp>
 #include <Geode/ui/Toggler.hpp>
 #include <Geode/ui/Label.hpp>
+#include <Geode/ui/Style.hpp>
 #include "../sources/ModSource.hpp"
-#include "../../GeodeStyle.hpp"
-#include "../UpdateModListState.hpp"
 #include <server/DownloadManager.hpp>
 
 using namespace geode::prelude;

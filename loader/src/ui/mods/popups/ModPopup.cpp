@@ -5,6 +5,7 @@
 #include "ConfirmUninstallPopup.hpp"
 #include "DevPopup.hpp"
 #include "server/DownloadManager.hpp"
+#include "ui/mods/UpdateModListState.hpp"
 
 #include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/cocos/cocoa/CCBool.h>
@@ -82,7 +83,7 @@ public:
     }
 
     void scrollToTop() {
-        static_cast<ScrollLayer*>(m_textarea->getScrollLayer())->scrollToTop();
+        m_textarea->getScrollLayer()->scrollToTop();
     }
 };
 
