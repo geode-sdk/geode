@@ -41,6 +41,7 @@ public:
     GEODE_CUSTOM_CONSTRUCTOR_COCOS(CCEGLView, CCEGLViewProtocol)
 
     virtual bool    isOpenGLReady();
+    virtual double  getPlatformTimestamp();
     virtual bool    setContentScaleFactor(float contentScaleFactor);
 
     // keep compatible
