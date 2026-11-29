@@ -1941,7 +1941,7 @@ struct Label::Impl {
     }
 
     void applyLimitScale() {
-        if (!m_sizeDirty || m_fitLabelSize || m_limitSize.width <= 0.f && m_limitSize.height <= 0.f) {
+        if (!m_sizeDirty || m_fitLabelSize || (m_limitSize.width == 0.f && m_limitSize.height == 0.f)) {
             return;
         }
 

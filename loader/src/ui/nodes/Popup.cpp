@@ -95,6 +95,7 @@ void Popup::setTitle(std::string title, ZStringView font, float scale, float off
         m_title->setFont(font);
     }
 
+    m_title->setScale(scale);
     m_title->setLimitLabelWidth(m_size.width - 20.f, scale, .1f);
 }
 
