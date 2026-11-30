@@ -908,18 +908,19 @@ void ModItem::onView() {
     static bool shownPaidNotif = false;
     if (m_source.asServer() && m_source.asServer()->tags.contains("paid") && !shownPaidNotif) {
         shownPaidNotif = true;
-        return FLAlertLayer::create(
-            nullptr,
+        geode::createQuickPopup(
             "Paid Content",
             "This mod contains <cg>Paid Content</c>. This means that some or all "
             "features of the mod <cj>require money to use</c>.\n\n"
             "<cy>Geode does not handle any payments. The mod handles all transactions "
             "in their own way.</c>\n\n"
             "<cp>The paid content may not be available in your country.</c>",
-            "OK",
-            nullptr,
-            360.0f
-        )->show();
+            "OK", nullptr, [this](auto, bool) {
+                this->onView();
+            }
+        );
+
+        return;
     }
 
     // Show popups for invalid mods
