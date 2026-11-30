@@ -141,8 +141,11 @@ public:
 
         // Read saved registers from stack
         uint64_t new_fp, new_pc;
-        memory->Read64(cfa - 16, &new_fp); // X29
-        memory->Read64(cfa - 8, &new_pc);  // X30
+
+        // X29
+        if (!memory->Read64(cfa - 16, &new_fp)) return false;
+        // X30
+        if (!memory->Read64(cfa - 8, &new_pc)) return false;
 
         // Apply unwind
         regs->set_sp(cfa);
@@ -154,11 +157,8 @@ public:
         uint32_t cfa = sp + 0x80;
 
         uint32_t new_fp, new_pc;
-        memory->Read32(cfa - 4, &new_fp);
-        memory->Read32(cfa - 8, &new_pc);
-
-        // Thumb fix
-        new_pc |= 1;
+        if (!memory->Read32(cfa - 8, &new_fp)) return false;
+        if (!memory->Read32(cfa - 4, &new_pc)) return false;
 
         // Apply unwind
         regs->set_sp(cfa);
