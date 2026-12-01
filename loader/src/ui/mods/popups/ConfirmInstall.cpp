@@ -58,7 +58,7 @@ void askConfirmModInstalls() {
                 // If some installed mods are incompatible with this one, disable them
                 for (auto mod : Loader::get()->getAllMods()) {
                     for (auto const& inc : mod->getMetadata().getIncompatibilities()) {
-                        if (conf->version.metadata.getID() == inc.getID() && inc.getVersion().compare(mod->getVersion()) && mod->isOrWillBeEnabled()) {
+                        if (conf->version.metadata.getID() == inc.getID() && inc.getVersion().compare(conf->version.metadata.getVersion()) && mod->isOrWillBeEnabled()) {
                             toConfirm.toDisable.insert(mod);
                         }
                     }
