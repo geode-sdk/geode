@@ -6,7 +6,7 @@ using namespace geode::prelude;
 class $modify(CCMenuItem) {
     void activate() {
         auto self = Ref(this);
-        auto selector = Ref(m_pSelector);
+        auto listener = Ref(m_pListener);
         CCMenuItem::activate();
     }
 };
