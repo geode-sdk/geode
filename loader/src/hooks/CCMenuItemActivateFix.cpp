@@ -5,9 +5,9 @@ using namespace geode::prelude;
 
 class $modify(CCMenuItem) {
     void activate() {
-        this->retain();
+        auto self = Ref(this);
+        auto selector = Ref(m_pSelector);
         CCMenuItem::activate();
-        this->release();
     }
 };
 
