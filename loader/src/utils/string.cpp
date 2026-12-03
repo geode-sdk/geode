@@ -26,6 +26,11 @@ std::wstring utils::string::utf8ToWide(std::string_view str) {
 
 #include <simdutf.h>
 
+bool utils::string::isUtf8(std::string_view str) {
+    auto result = simdutf::validate_utf8_with_errors(str.data(), str.size());
+    return result.is_ok();
+}
+
 Result<std::string> utils::string::utf16ToUtf8(std::u16string_view str) {
     std::string result;
     result.resize(simdutf::utf8_length_from_utf16(str));

@@ -31,6 +31,11 @@ namespace geode::utils::string {
     GEODE_DLL std::wstring utf8ToWide(std::string_view str);
 #endif
 
+    /// Check if a string is valid UTF-8
+    /// @param str String to check
+    /// @return True if valid UTF-8, false otherwise
+    GEODE_DLL bool isUtf8(std::string_view str);
+
     /// Convert UTF-16 string to UTF-8
     /// @param str UTF-16 string view
     /// @return UTF-8 encoded std::string, or an error
