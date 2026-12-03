@@ -1,6 +1,7 @@
 #include "LogImpl.hpp"
 
 #include "console.hpp"
+#include "../internal/redact.hpp"
 #include <Geode/loader/Dirs.hpp>
 #include <Geode/loader/Loader.hpp>
 #include <Geode/loader/Log.hpp>
@@ -228,6 +229,16 @@ void Logger::setup() {
         m_fileLevel.store(logLevelFor(val), std::memory_order::relaxed);
     });
 
+    redact::init();
+#if defined(GEODE_IS_WINDOWS) || defined(GEODE_IS_MACOS)
+    redact::setEnabled(
+        Mod::get()->getSettingValue<bool>("hide-username-in-logs")
+    );
+    listenForSettingChanges<bool>("hide-username-in-logs", [](bool val) {
+        redact::setEnabled(val);
+    });
+#endif
+
     auto logDir = dirs::getGeodeLogDir();
 
     // on the first launch, this doesn't exist yet..
@@ -370,13 +381,19 @@ void Logger::push(Severity sev, int32_t nestCount, std::string content,
     ));
 }
 
-void Logger::outputLog(BorrowedLog const& log, bool dontFlush) {
-    auto sev = log.m_severity;
+void Logger::outputLog(BorrowedLog const& rawLog, bool dontFlush) {
+    auto sev = rawLog.m_severity;
 
     // should we log this at all?
     bool logConsole, logFile, logListeners, logModLevel;
-    if (!this->shouldOutputLog(sev, log.m_mod, logConsole, logFile, logListeners, logModLevel)) {
+    if (!this->shouldOutputLog(sev, rawLog.m_mod, logConsole, logFile, logListeners, logModLevel)) {
         return;
+    }
+
+    auto redactedContent = redact::redactUserPaths(rawLog.m_content);
+    BorrowedLog log = rawLog;
+    if (redactedContent) {
+        log.m_content = *redactedContent;
     }
 
     StringBuffer<> buf;
