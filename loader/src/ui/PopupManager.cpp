@@ -149,6 +149,7 @@ ManagedPopup PopupManager::quickPopup(
         content,
         btn1.c_str(),
         btn2.empty() ? nullptr : btn2.c_str(),
+        width,
         std::move(callback),
         false
     );
