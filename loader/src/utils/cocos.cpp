@@ -688,6 +688,16 @@ void GEODE_DLL geode::cocos::handleTouchPriority(cocos2d::CCNode* node, bool for
     });
 }
 
+asp::fs::Path geode::cocos::fullPathForFilename(ZStringView filename, bool skipSuffix) {
+    auto path = CCFileUtils::get()->fullPathForFilename(filename.c_str(), skipSuffix);
+
+#ifdef GEODE_IS_WINDOWS
+    return asp::fs::Path::fromSystemEncoding(path);
+#else
+    return asp::fs::Path(std::move(path));
+#endif
+}
+
 struct LoadingFinished : Modify<LoadingFinished, LoadingLayer> {
     GEODE_FORWARD_COMPAT_DISABLE_HOOKS("geode::cocos::reloadTextures disabled")
 
