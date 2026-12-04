@@ -115,6 +115,16 @@
             "name": "Expand Installed Mods List",
             "description": "Make the installed mods list a single infinite scrollable list instead of having pages"
         },
+        "hide-username-in-logs": {
+            "type": "bool",
+            "default": true,
+            "name": "Hide Username in Logs",
+            "description": "Hides your computer account name in file paths (such as your user folder) in logs and crash reports, so you can share them without revealing it.",
+            "platforms": [
+                "win",
+                "mac"
+            ]
+        },
         "developer-title": {
             "type": "title",
             "name": "Developer Settings"
