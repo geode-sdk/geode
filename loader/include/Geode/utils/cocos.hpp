@@ -38,6 +38,7 @@
 #include <matjson.hpp>
 #include <type_traits>
 #include <unordered_map>
+#include <asp/fs/Path.hpp>
 
 // support converting ccColor3B / ccColor4B to / from json
 
@@ -1813,4 +1814,17 @@ namespace geode::cocos {
      * @param force Whether it should force set without smaller-than checks
      */
     void GEODE_DLL handleTouchPriority(cocos2d::CCNode* node, bool force = false);
+
+    /**
+     * A wrapper over `CCFileUtils::fullPathForFilename` that returns a UTF-8 path.
+     * If you need to resolve a filename to a full path against game's search paths,
+     * it is highly recommended that you use this function, instead of the one in `CCFileUtils`.
+     *
+     * This is because on Windows, CCFileUtils uses paths in the system code page (ACP) instead of UTF-8,
+     * which means constructing an `asp::fs::Path` with such string is invalid and will lead to broken, unusable paths.
+     * This function simply wraps around fullPathForFilename and converts the return value into UTF-8.
+     *
+     * This function returns the input unchanged if the file isn't found.
+     */
+    GEODE_DLL asp::fs::Path fullPathForFilename(ZStringView filename, bool skipSuffix = false);
 }

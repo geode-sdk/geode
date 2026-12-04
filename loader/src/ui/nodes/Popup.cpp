@@ -95,6 +95,7 @@ void Popup::setTitle(std::string title, ZStringView font, float scale, float off
         m_title->setFont(font);
     }
 
+    m_title->setScale(scale);
     m_title->setLimitLabelWidth(m_size.width - 20.f, scale, .1f);
 }
 
@@ -135,6 +136,11 @@ public:
         auto inst = new QuickPopup;
         inst->m_selected = std::move(selected);
         inst->m_cancelledByEscape = cancelledByEscape;
+
+        // passing 0 into popupmanager was "legal" until 6.1.0 so this makes it not crash
+        if (width == 0.f) {
+            width = 350.f;
+        }
 
         if (inst->init(
             inst, title.c_str(), std::move(content),

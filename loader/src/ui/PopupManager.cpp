@@ -149,6 +149,7 @@ ManagedPopup PopupManager::quickPopup(
         content,
         btn1.c_str(),
         btn2.empty() ? nullptr : btn2.c_str(),
+        width,
         std::move(callback),
         false
     );
@@ -205,6 +206,11 @@ void PopupManager::update(float dt) {
         return;
     }
 
+    // if there is a popup already on the screen, don't show anything
+    if (scene->getChildByType<FLAlertLayer>() || layer->getChildByType<FLAlertLayer>()) {
+        return;
+    }
+
     // if we are playing and are unpaused, only show priority popups
     bool playing = false;
     auto gjbgl = PlayLayer::get();
@@ -212,29 +218,25 @@ void PopupManager::update(float dt) {
         playing = true;
     }
 
-    bool didPause = false;
-    while (!m_queuedPopups.empty()) {
-        auto popup = m_queuedPopups.front();
-        bool isPrio = popup.getFields().priority;
+    auto popup = m_queuedPopups.front();
+    bool isPrio = popup.getFields().priority;
 
-        if (playing && !isPrio) {
-            // we are currently playing a level, so we don't want to show non-prio popups
-            // since prio popups are always put to the front of the queue, we know there's no more prio popups left
-            break;
-        }
-
-        if (playing && isPrio && !didPause) {
-            // pause the level
-            if (gjbgl) {
-                gjbgl->pauseGame(false);
-            }
-            didPause = true;
-        }
-
-        // show the popup
-        popup.doShow();
-        m_queuedPopups.pop_front();
+    if (playing && !isPrio) {
+        // we are currently playing a level, so we don't want to show non-prio popups
+        // since prio popups are always put to the front of the queue, we know there's no more prio popups left
+        return;
     }
+
+    if (playing && isPrio) {
+        // pause the level
+        if (gjbgl) {
+            gjbgl->pauseGame(false);
+        }
+    }
+
+    // show the popup
+    popup.doShow();
+    m_queuedPopups.pop_front();
 }
 
 void PopupManager::changedScene(CCScene* newScene) {

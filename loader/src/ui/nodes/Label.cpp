@@ -74,7 +74,6 @@ static void forEachPair(std::string_view line, F&& fn) {
 }
 
 bool BitmapFont::initWithFile(ZStringView fntFile) {
-#if defined(GEODE_IS_MOBILE) || !defined(NDEBUG)
     unsigned long size = 0;
     uint8_t* data = CCFileUtils::get()->getFileData(fntFile.c_str(), "rb", &size);
     if (!data || !size) {
@@ -83,15 +82,6 @@ bool BitmapFont::initWithFile(ZStringView fntFile) {
 
     std::unique_ptr<uint8_t[]> buffer(data);
     auto contents = std::string_view(reinterpret_cast<char*>(data), size);
-#else
-    auto fullPath = CCFileUtils::get()->fullPathForFilename(fntFile.c_str(), false);
-    auto res = file::readString(fullPath);
-    if (res.isErr()) {
-        return false;
-    }
-
-    auto contents = std::move(res).unwrap();
-#endif
 
     m_fntFilename = fntFile;
 
@@ -1941,7 +1931,7 @@ struct Label::Impl {
     }
 
     void applyLimitScale() {
-        if (!m_sizeDirty || m_fitLabelSize || m_limitSize.width <= 0.f && m_limitSize.height <= 0.f) {
+        if (!m_sizeDirty || m_fitLabelSize || (m_limitSize.width == 0.f && m_limitSize.height == 0.f)) {
             return;
         }
 
