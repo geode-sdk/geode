@@ -38,6 +38,12 @@ void askConfirmModInstalls() {
                     toConfirm.replacements.insert(download.getID());
                 }
 
+                // Skip the following checks if the mod being updated won't be enabled anyway
+                auto modIfInstalled = Loader::get()->getInstalledMod(download.getID());
+                if (modIfInstalled && !modIfInstalled->isOrWillBeEnabled()) {
+                    continue;
+                }
+
                 // Since the user has already explicitly chosen to download these mods, we
                 // are going to assume they want these mods enabled over already installed
                 // ones
