@@ -236,6 +236,31 @@ struct CustomMenuLayer : Modify<CustomMenuLayer, MenuLayer> {
             popup.showQueue();
         }
 
+        // show unsupported warning
+        // this is dedicated to everyone forcing this to run on GD versions 
+        // that don't have Geode support at all (e.g. 2.2090)
+        static bool shownUnsupportedWarning = false;
+        if (
+            !shownUnsupportedWarning &&
+            Loader::get()->getGameVersion() != GEODE_STR(GEODE_GD_VERSION)
+        ) {
+            shownUnsupportedWarning = true;
+
+            auto popup = PopupManager::get().quickPopup(
+                "Update GD",
+                fmt::format("Geode needs Geometry Dash <cg>{}</c>,\n"
+                "but you have GD <cr>{}</c>.\n\nPlease update <cy>Geometry Dash</c>\n"
+                "to avoid crashes.", GEODE_STR(GEODE_GD_VERSION), LoaderImpl::get()->getGameVersion()),
+                "OK",
+                nullptr,
+                [](auto, bool btn2) {},
+                330.f
+            );
+
+            popup->m_noElasticity = true;
+            popup.showQueue();
+        }
+
         // Check for mod updates
         static bool checkedModUpdates = false;
         if (!checkedModUpdates) {
