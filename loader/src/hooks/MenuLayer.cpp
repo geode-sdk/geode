@@ -166,7 +166,7 @@ struct CustomMenuLayer : Modify<CustomMenuLayer, MenuLayer> {
                 "OK",
                 nullptr,
                 [](auto, bool btn2) {},
-                false
+                350.f
             );
 
             popup->m_noElasticity = true;
