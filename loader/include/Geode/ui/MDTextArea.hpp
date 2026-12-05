@@ -101,6 +101,9 @@ namespace geode {
         void setImageMaxDim(float value);
         float getImageMaxDim() const noexcept;
 
+        void setRemoteImages(bool enabled);
+        bool getRemoteImages() const noexcept;
+
         void setBlockQuoteIndent(float indent);
         float getBlockQuoteIndent() const noexcept;
         void setBlockQuoteRuleWidth(float width);

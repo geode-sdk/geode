@@ -4,10 +4,13 @@
 #include <Geode/loader/Mod.hpp>
 #include <Geode/ui/BreakLine.hpp>
 #include <Geode/ui/GeodeUI.hpp>
+#include <Geode/ui/LoadingSpinner.hpp>
 #include <Geode/ui/MDTextArea.hpp>
 #include <numeric>
 #include <simdutf/implementation.h>
 #include <ui/mods/list/ModItem.hpp>
+#include <unordered_set>
+#include "RemoteImageCache.hpp"
 
 using namespace geode::prelude;
 
@@ -46,6 +49,7 @@ struct MDConfig::Impl {
     float imageDefaultScale = 1.0f;
     float imageMinScale = 0.1f;
     float imageMaxDim = 999.f;
+    bool remoteImages = false;
     float blockQuoteIndent = 10.f;
     float blockQuoteRuleWidth = 2.f;
     float tableCellPadding = 4.f;
@@ -205,6 +209,9 @@ float MDConfig::getImageMinScale() const noexcept { return m_impl->imageMinScale
 void MDConfig::setImageMaxDim(float value) { m_impl->imageMaxDim = value; }
 float MDConfig::getImageMaxDim() const noexcept { return m_impl->imageMaxDim; }
 
+void MDConfig::setRemoteImages(bool enabled) { m_impl->remoteImages = enabled; }
+bool MDConfig::getRemoteImages() const noexcept { return m_impl->remoteImages; }
+
 void MDConfig::setBlockQuoteIndent(float indent) { m_impl->blockQuoteIndent = indent; }
 float MDConfig::getBlockQuoteIndent() const noexcept { return m_impl->blockQuoteIndent; }
 
@@ -271,7 +278,6 @@ static void pushRun(RunGroup& r, std::string text, BitmapFont* font, InlineConte
 }
 
 static CCSprite* loadImageSprite(std::string const& src, bool frame) {
-    // TODO ~~5.x~~ 6.x: remote images
     if (src.starts_with("http://") || src.starts_with("https://")) return nullptr;
 
     auto spr = frame
@@ -294,6 +300,116 @@ static void applyImageSize(CCSprite* spr, md::InlineImage const& img, MDConfig c
         limitNodeHeight(spr, *img.height, mx, mn);
     } else if (img.width && img.height) {
         limitNodeSize(spr, {*img.width, *img.height}, mx, mn);
+    }
+}
+
+// A placeholder for an image that is being downloaded.
+// Its dimensions match any width= or height= parameters to avoid snapping when the image loads in.
+class RemoteImagePlaceholder : public CCNode {
+public:
+    md::InlineImage m_image;
+    float m_maxDim = 0.f;
+    float m_minScale = 0.f;
+    bool m_exactSize = false;
+    bool m_loaded = false;
+
+    static RemoteImagePlaceholder* create(md::InlineImage const& image, MDConfig const& config) {
+        auto ret = new RemoteImagePlaceholder();
+        if (ret->init(image, config)) {
+            ret->autorelease();
+            return ret;
+        }
+        delete ret;
+        return nullptr;
+    }
+
+    bool init(md::InlineImage const& image, MDConfig const& config) {
+        if (!CCNode::init()) return false;
+
+        m_image = image;
+        m_maxDim = config.getImageMaxDim();
+        m_minScale = config.getImageMinScale();
+        m_exactSize = image.width && image.height;
+
+        float side = image.width.value_or(image.height.value_or(32.f));
+        CCSize size{image.width.value_or(side), image.height.value_or(side)};
+        size.width = std::min(size.width, m_maxDim);
+        size.height = std::min(size.height, m_maxDim);
+        this->setContentSize(size);
+
+        if (m_exactSize && RemoteImageCache::get().find(m_image.src)) {
+            this->onLoaded();
+            return true;
+        }
+
+        auto bg = NineSlice::create("square02b_001.png");
+        bg->setScaleMultiplier(0.25f);
+        bg->setColor({0, 0, 0});
+        bg->setOpacity(75);
+        bg->setContentSize(size);
+        bg->setPosition(size / 2.f);
+        this->addChild(bg);
+
+        auto spinner = LoadingSpinner::create(std::min({size.width, size.height, 30.f}) * 0.6f);
+        spinner->setPosition(size / 2.f);
+        this->addChild(spinner);
+
+        if (m_exactSize) {
+            RemoteImageCache::get().load(m_image.src, this, [this](bool ok) {
+                if (ok) this->onLoaded();
+            });
+        }
+
+        return true;
+    }
+
+    void onLoaded() {
+        auto texture = RemoteImageCache::get().find(m_image.src);
+        if (!texture) return;
+
+        auto spr = CCSprite::createWithTexture(texture);
+        limitNodeSize(spr, this->getContentSize(), m_maxDim, m_minScale);
+        spr->setPosition(this->getContentSize() / 2.f);
+
+        this->removeAllChildren();
+        this->addChild(spr);
+        m_loaded = true;
+    }
+};
+
+static bool remoteImagesEnabled(MDConfig const& cfg) {
+    return cfg.getRemoteImages() && Mod::get()->getSettingValue<bool>("markdown-remote-images");
+}
+
+static CCNode* createRemoteImage(md::InlineImage const& img, MDConfig const& cfg) {
+    if (img.isSpriteFrame || !img.src.starts_with("https://") || !remoteImagesEnabled(cfg)) {
+        return nullptr;
+    }
+
+    auto& cache = RemoteImageCache::get();
+    if (img.width && img.height && cache.find(img.src)) {
+        return RemoteImagePlaceholder::create(img, cfg);
+    }
+    if (auto texture = cache.find(img.src)) {
+        auto spr = CCSprite::createWithTexture(texture);
+        applyImageSize(spr, img, cfg);
+        return spr;
+    }
+
+    if (cache.hasFailed(img.src)) {
+        return nullptr;
+    }
+
+    return RemoteImagePlaceholder::create(img, cfg);
+}
+
+static void findRemoteImagePlaceholders(CCNode* node, std::vector<RemoteImagePlaceholder*>& out) {
+    for (auto child : node->getChildrenExt<CCNode>()) {
+        if (auto placeholder = typeinfo_cast<RemoteImagePlaceholder*>(child)) {
+            if (!placeholder->m_loaded) out.push_back(placeholder);
+        } else {
+            findRemoteImagePlaceholders(child, out);
+        }
     }
 }
 
@@ -365,21 +481,27 @@ static void collectRuns(
                     });
                 }
             } else if constexpr (std::is_same_v<T, md::InlineImage>) {
-                auto* spr = loadImageSprite(data.src, data.isSpriteFrame);
-                if (!spr) {
+                CCNode* node = createRemoteImage(data, config);
+                if (!node) {
+                    if (auto* spr = loadImageSprite(data.src, data.isSpriteFrame)) {
+                        applyImageSize(spr, data, config);
+                        node = spr;
+                    }
+                }
+
+                if (!node) {
                     if (!data.alt.empty()) {
                         pushRun(r, data.alt, config.resolveFont(ctx.bold, ctx.italic, ctx.mono), ctx);
                     }
                     return;
                 }
 
-                applyImageSize(spr, data, config);
-                float finalScale = spr->getScale() / r.labelScale;
-                spr->setScale(finalScale);
-                spr->setAnchorPoint({0.f, 1.f});
+                float finalScale = node->getScale() / r.labelScale;
+                node->setScale(finalScale);
+                node->setAnchorPoint({0.f, 1.f});
 
                 Label::Run run;
-                run.node = [spr = Ref(spr)]() -> CCNode* { return spr; };
+                run.node = [node = Ref(node)]() -> CCNode* { return node; };
 
                 r.cp += 1;
                 r.runs.push_back(std::move(run));
@@ -886,6 +1008,12 @@ public:
     Ref<NineSlice> m_background;
     std::vector<LinkRegion> m_links;
     bool m_updating = false;
+    bool m_keepScroll = false;
+    bool m_relayoutQueued = false;
+    std::unordered_set<std::string> m_pendingImages;
+
+    void waitForRemoteImages(MDTextArea* self, CCNode* container);
+    void queueRelayout(MDTextArea* self);
 
     struct ActivePress {
         std::vector<std::pair<uint32_t, ccColor4B>> saved;
@@ -895,6 +1023,39 @@ public:
         bool dragged = false;
     } m_press;
 };
+
+void MDTextArea::Impl::waitForRemoteImages(MDTextArea* self, CCNode* container) {
+    std::vector<RemoteImagePlaceholder*> placeholders;
+    findRemoteImagePlaceholders(container, placeholders);
+
+    for (auto placeholder : placeholders) {
+        auto const& src = placeholder->m_image.src;
+        if (!m_pendingImages.insert(src).second) continue;
+
+        RemoteImageCache::get().load(src, self, [self, src, exact = placeholder->m_exactSize](bool ok) {
+            self->m_impl->m_pendingImages.erase(src);
+            if (!ok || !exact) {
+                self->m_impl->queueRelayout(self);
+            }
+        });
+    }
+}
+
+void MDTextArea::Impl::queueRelayout(MDTextArea* self) {
+    if (m_relayoutQueued) return;
+    m_relayoutQueued = true;
+
+    // wait a frame so that images arriving together only cause one relayout
+    Loader::get()->queueInMainThread([selfref = WeakRef(self)] {
+        auto self = selfref.lock();
+        if (!self) return;
+
+        self->m_impl->m_relayoutQueued = false;
+        self->m_impl->m_keepScroll = true;
+        self->updateLabel();
+        self->m_impl->m_keepScroll = false;
+    });
+}
 
 MDTextArea::MDTextArea() : m_impl(std::make_unique<Impl>()) {}
 MDTextArea::~MDTextArea() = default;
@@ -945,6 +1106,9 @@ void MDTextArea::updateLabel() {
         contentWidth -= padding * 2.f;
     }
 
+    // distance between the top of the content and the bottom of the view
+    float scrollTop = container->getPositionY() + container->getContentHeight();
+
     m_impl->m_press = {};
     container->removeAllChildren();
 
@@ -956,9 +1120,15 @@ void MDTextArea::updateLabel() {
     );
 
     container->setContentSize({fullWidth, h});
+    m_impl->waitForRemoteImages(this, container);
 
     if (m_impl->m_scrollLayer) {
-        m_impl->m_scrollLayer->moveToTop();
+        if (m_impl->m_keepScroll) {
+            float viewHeight = m_impl->m_scrollLayer->getContentHeight();
+            container->setPositionY(std::clamp(scrollTop - h, std::min(viewHeight - h, 0.f), 0.f));
+        } else {
+            m_impl->m_scrollLayer->moveToTop();
+        }
     }
 
     m_impl->m_updating = false;

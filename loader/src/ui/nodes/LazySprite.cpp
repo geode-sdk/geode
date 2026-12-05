@@ -4,6 +4,7 @@
 #include <Geode/utils/file.hpp>
 #include <Geode/utils/async.hpp>
 #include <Geode/cocos/textures/CCTextureCache.h>
+#include "TextureDecode.hpp"
 
 using namespace geode::prelude;
 
@@ -164,14 +165,15 @@ void LazySprite::loadFromData(uint8_t const* ptr, size_t size, Format format) {
     this->loadFromData(std::span{ptr, size}, format);
 }
 
-// ! This function must be invoked on main thread !
-void LazySprite::Impl::doInitFromBytes(std::vector<uint8_t> data, std::string cacheKey) {
-    // do initialization in the threadpool
+void geode::decodeTextureAsync(
+    std::vector<uint8_t> data,
+    CCImage::EImageFormat format,
+    Function<void(Result<Ref<CCTexture2D>>)> callback
+) {
     async::runtime().spawnBlocking<void>([
-        selfref = WeakRef(m_self),
         data = std::move(data),
-        cacheKey = std::move(cacheKey),
-        format = m_expectedFormat
+        format,
+        callback = std::move(callback)
     ]() mutable {
         auto image = new CCImage();
         bool res = image->initWithImageData(data.data(), data.size(), format);
@@ -179,50 +181,60 @@ void LazySprite::Impl::doInitFromBytes(std::vector<uint8_t> data, std::string ca
         if (!res) {
             delete image;
 
-            Loader::get()->queueInMainThread([selfref = std::move(selfref)]() mutable {
-                auto self = selfref.lock();
-                if (self && self->m_impl->m_isLoading) {
-                    self->m_impl->onError("invalid image data or format");
-                }
+            Loader::get()->queueInMainThread([callback = std::move(callback)]() mutable {
+                callback(Err("invalid image data or format"));
             });
 
             return;
         }
 
         // image initialization succeeded, all we need to do now is to
-        // create the OpenGL texture (must be on main thread!) and then set this sprite to use that.
+        // create the OpenGL texture (must be on main thread!)
 
-        Loader::get()->queueInMainThread([
-            selfref = std::move(selfref),
-            image,
-            cacheKey = std::move(cacheKey)
-        ] {
-            auto self = selfref.lock();
-            if (!self || !self->m_impl->m_isLoading) return;
-
+        Loader::get()->queueInMainThread([image, callback = std::move(callback)]() mutable {
             auto texture = new CCTexture2D();
-            if (!texture->initWithImage(image)) {
+            bool res = texture->initWithImage(image);
+            image->release(); // deallocate the image, not needed anymore
+
+            if (!res) {
                 delete texture;
-                image->release();
-                self->m_impl->onError("failed to initialize OpenGL texture");
+                callback(Err("failed to initialize OpenGL texture"));
                 return;
             }
 
-            image->release(); // deallocate the image, not needed anymore
-
-            // store texture
-            if (!cacheKey.empty()) {
-                CCTextureCache::get()->m_pTextures->setObject(texture, cacheKey);
-            }
-
-            // this is weird but don't touch it unless you should
-            if (!self->CCSprite::initWithTexture(texture)) {
-                // this should never happen tbh
-                self->m_impl->onError("failed to initialize the sprite");
-            }
-
+            Ref<CCTexture2D> ref = texture;
             texture->release(); // bring texture's refcount back to 1
+            callback(Ok(std::move(ref)));
         });
+    });
+}
+
+// ! This function must be invoked on main thread !
+void LazySprite::Impl::doInitFromBytes(std::vector<uint8_t> data, std::string cacheKey) {
+    decodeTextureAsync(std::move(data), m_expectedFormat, [
+        selfref = WeakRef(m_self),
+        cacheKey = std::move(cacheKey)
+    ](Result<Ref<CCTexture2D>> res) {
+        auto self = selfref.lock();
+        if (!self || !self->m_impl->m_isLoading) return;
+
+        if (!res) {
+            self->m_impl->onError(std::move(res).unwrapErr());
+            return;
+        }
+
+        auto texture = std::move(res).unwrap();
+
+        // store texture
+        if (!cacheKey.empty()) {
+            CCTextureCache::get()->m_pTextures->setObject(texture, cacheKey);
+        }
+
+        // this is weird but don't touch it unless you should
+        if (!self->CCSprite::initWithTexture(texture)) {
+            // this should never happen tbh
+            self->m_impl->onError("failed to initialize the sprite");
+        }
     });
 }
 
