@@ -4,13 +4,12 @@
 #include <Geode/loader/Mod.hpp>
 #include <Geode/ui/BreakLine.hpp>
 #include <Geode/ui/GeodeUI.hpp>
-#include <Geode/ui/LoadingSpinner.hpp>
+#include <Geode/ui/LazySprite.hpp>
 #include <Geode/ui/MDTextArea.hpp>
 #include <numeric>
 #include <simdutf/implementation.h>
 #include <ui/mods/list/ModItem.hpp>
 #include <unordered_set>
-#include "RemoteImageCache.hpp"
 
 using namespace geode::prelude;
 
@@ -303,19 +302,56 @@ static void applyImageSize(CCSprite* spr, md::InlineImage const& img, MDConfig c
     }
 }
 
+class RemoteImagePlaceholder;
+
+struct RemoteImageState {
+    MDTextArea* textArea = nullptr;
+    std::vector<Ref<RemoteImagePlaceholder>> pending;
+    std::unordered_set<std::string> failed;
+    bool relayoutQueued = false;
+    bool keepScroll = false;
+};
+
+static RemoteImageState* s_remoteImages = nullptr;
+
+static void queueRemoteImageRelayout(RemoteImageState* state) {
+    if (state->relayoutQueued) return;
+    state->relayoutQueued = true;
+
+    // wait a frame so that images arriving together only cause one relayout
+    Loader::get()->queueInMainThread([state, textArea = WeakRef(state->textArea)] {
+        auto self = textArea.lock();
+        if (!self) return;
+
+        state->relayoutQueued = false;
+        state->keepScroll = true;
+        self->updateLabel();
+        state->keepScroll = false;
+    });
+}
+
+static CCSize remoteImageBoxSize(md::InlineImage const& image, MDConfig const& config) {
+    float side = image.width.value_or(image.height.value_or(32.f));
+    return {
+        std::min(image.width.value_or(side), config.getImageMaxDim()),
+        std::min(image.height.value_or(side), config.getImageMaxDim())
+    };
+}
+
 // A placeholder for an image that is being downloaded.
 // Its dimensions match any width= or height= parameters to avoid snapping when the image loads in.
 class RemoteImagePlaceholder : public CCNode {
 public:
     md::InlineImage m_image;
+    Ref<LazySprite> m_sprite;
+    Ref<NineSlice> m_bg;
+    RemoteImageState* m_state = nullptr;
     float m_maxDim = 0.f;
     float m_minScale = 0.f;
-    bool m_exactSize = false;
-    bool m_loaded = false;
 
-    static RemoteImagePlaceholder* create(md::InlineImage const& image, MDConfig const& config) {
+    static RemoteImagePlaceholder* create(md::InlineImage const& image, MDConfig const& config, LazySprite* sprite) {
         auto ret = new RemoteImagePlaceholder();
-        if (ret->init(image, config)) {
+        if (ret->init(image, config, sprite)) {
             ret->autorelease();
             return ret;
         }
@@ -323,57 +359,58 @@ public:
         return nullptr;
     }
 
-    bool init(md::InlineImage const& image, MDConfig const& config) {
+    bool init(md::InlineImage const& image, MDConfig const& config, LazySprite* sprite) {
         if (!CCNode::init()) return false;
 
         m_image = image;
+        m_state = s_remoteImages;
         m_maxDim = config.getImageMaxDim();
         m_minScale = config.getImageMinScale();
-        m_exactSize = image.width && image.height;
 
-        float side = image.width.value_or(image.height.value_or(32.f));
-        CCSize size{image.width.value_or(side), image.height.value_or(side)};
-        size.width = std::min(size.width, m_maxDim);
-        size.height = std::min(size.height, m_maxDim);
+        auto size = remoteImageBoxSize(image, config);
         this->setContentSize(size);
 
-        if (m_exactSize && RemoteImageCache::get().find(m_image.src)) {
-            this->onLoaded();
+        m_sprite = sprite;
+        m_sprite->setPosition(size / 2.f);
+        this->addChild(m_sprite);
+
+        if (m_sprite->isLoaded()) {
+            this->fitImage();
             return true;
         }
 
-        auto bg = NineSlice::create("square02b_001.png");
-        bg->setScaleMultiplier(0.25f);
-        bg->setColor({0, 0, 0});
-        bg->setOpacity(75);
-        bg->setContentSize(size);
-        bg->setPosition(size / 2.f);
-        this->addChild(bg);
+        m_bg = NineSlice::create("square02b_001.png");
+        m_bg->setScaleMultiplier(0.25f);
+        m_bg->setColor({0, 0, 0});
+        m_bg->setOpacity(75);
+        m_bg->setContentSize(size);
+        m_bg->setPosition(size / 2.f);
+        this->addChild(m_bg, -1);
 
-        auto spinner = LoadingSpinner::create(std::min({size.width, size.height, 30.f}) * 0.6f);
-        spinner->setPosition(size / 2.f);
-        this->addChild(spinner);
-
-        if (m_exactSize) {
-            RemoteImageCache::get().load(m_image.src, this, [this](bool ok) {
-                if (ok) this->onLoaded();
-            });
-        }
+        m_sprite->setLoadCallback([this](Result<> res) {
+            if (res.isErr()) {
+                m_state->failed.insert(m_image.src);
+            } else if (this->isExactSize()) {
+                this->fitImage();
+                return;
+            }
+            queueRemoteImageRelayout(m_state);
+        });
 
         return true;
     }
 
-    void onLoaded() {
-        auto texture = RemoteImageCache::get().find(m_image.src);
-        if (!texture) return;
+    bool isExactSize() const {
+        return m_image.width && m_image.height;
+    }
 
-        auto spr = CCSprite::createWithTexture(texture);
-        limitNodeSize(spr, this->getContentSize(), m_maxDim, m_minScale);
-        spr->setPosition(this->getContentSize() / 2.f);
-
-        this->removeAllChildren();
-        this->addChild(spr);
-        m_loaded = true;
+    void fitImage() {
+        if (m_bg) {
+            m_bg->removeFromParent();
+            m_bg = nullptr;
+        }
+        limitNodeSize(m_sprite, this->getContentSize(), m_maxDim, m_minScale);
+        m_sprite->setPosition(this->getContentSize() / 2.f);
     }
 };
 
@@ -382,33 +419,46 @@ static bool remoteImagesEnabled(MDConfig const& cfg) {
 }
 
 static CCNode* createRemoteImage(md::InlineImage const& img, MDConfig const& cfg) {
-    if (img.isSpriteFrame || !img.src.starts_with("https://") || !remoteImagesEnabled(cfg)) {
+    auto state = s_remoteImages;
+    if (!state || img.isSpriteFrame || !img.src.starts_with("https://") || !remoteImagesEnabled(cfg)) {
+        return nullptr;
+    }
+    if (state->failed.contains(img.src)) {
         return nullptr;
     }
 
-    auto& cache = RemoteImageCache::get();
-    if (img.width && img.height && cache.find(img.src)) {
-        return RemoteImagePlaceholder::create(img, cfg);
+    auto it = std::find_if(state->pending.begin(), state->pending.end(), [&](auto const& p) {
+        return p->m_image.src == img.src && p->m_image.width == img.width && p->m_image.height == img.height;
+    });
+    if (it != state->pending.end()) {
+        RemoteImagePlaceholder* placeholder = *it;
+        // keep it alive once it leaves the list
+        placeholder->retain();
+        placeholder->autorelease();
+        state->pending.erase(it);
+        return placeholder;
     }
-    if (auto texture = cache.find(img.src)) {
-        auto spr = CCSprite::createWithTexture(texture);
+
+    auto box = remoteImageBoxSize(img, cfg);
+    float spinnerSize = std::min({box.width, box.height, 30.f}) * 0.6f;
+    auto spr = LazySprite::create({spinnerSize, spinnerSize});
+    // a cached image loads straight away
+    spr->loadFromUrl(img.src);
+
+    if (spr->isLoaded() && !(img.width && img.height)) {
         applyImageSize(spr, img, cfg);
         return spr;
     }
 
-    if (cache.hasFailed(img.src)) {
-        return nullptr;
-    }
-
-    return RemoteImagePlaceholder::create(img, cfg);
+    return RemoteImagePlaceholder::create(img, cfg, spr);
 }
 
-static void findRemoteImagePlaceholders(CCNode* node, std::vector<RemoteImagePlaceholder*>& out) {
+static void findLoadingRemoteImages(CCNode* node, std::vector<Ref<RemoteImagePlaceholder>>& out) {
     for (auto child : node->getChildrenExt<CCNode>()) {
         if (auto placeholder = typeinfo_cast<RemoteImagePlaceholder*>(child)) {
-            if (!placeholder->m_loaded) out.push_back(placeholder);
+            if (placeholder->m_sprite->isLoading()) out.push_back(placeholder);
         } else {
-            findRemoteImagePlaceholders(child, out);
+            findLoadingRemoteImages(child, out);
         }
     }
 }
@@ -1008,12 +1058,7 @@ public:
     Ref<NineSlice> m_background;
     std::vector<LinkRegion> m_links;
     bool m_updating = false;
-    bool m_keepScroll = false;
-    bool m_relayoutQueued = false;
-    std::unordered_set<std::string> m_pendingImages;
-
-    void waitForRemoteImages(MDTextArea* self, CCNode* container);
-    void queueRelayout(MDTextArea* self);
+    RemoteImageState m_remoteImages;
 
     struct ActivePress {
         std::vector<std::pair<uint32_t, ccColor4B>> saved;
@@ -1023,39 +1068,6 @@ public:
         bool dragged = false;
     } m_press;
 };
-
-void MDTextArea::Impl::waitForRemoteImages(MDTextArea* self, CCNode* container) {
-    std::vector<RemoteImagePlaceholder*> placeholders;
-    findRemoteImagePlaceholders(container, placeholders);
-
-    for (auto placeholder : placeholders) {
-        auto const& src = placeholder->m_image.src;
-        if (!m_pendingImages.insert(src).second) continue;
-
-        RemoteImageCache::get().load(src, self, [self, src, exact = placeholder->m_exactSize](bool ok) {
-            self->m_impl->m_pendingImages.erase(src);
-            if (!ok || !exact) {
-                self->m_impl->queueRelayout(self);
-            }
-        });
-    }
-}
-
-void MDTextArea::Impl::queueRelayout(MDTextArea* self) {
-    if (m_relayoutQueued) return;
-    m_relayoutQueued = true;
-
-    // wait a frame so that images arriving together only cause one relayout
-    Loader::get()->queueInMainThread([selfref = WeakRef(self)] {
-        auto self = selfref.lock();
-        if (!self) return;
-
-        self->m_impl->m_relayoutQueued = false;
-        self->m_impl->m_keepScroll = true;
-        self->updateLabel();
-        self->m_impl->m_keepScroll = false;
-    });
-}
 
 MDTextArea::MDTextArea() : m_impl(std::make_unique<Impl>()) {}
 MDTextArea::~MDTextArea() = default;
@@ -1110,20 +1122,30 @@ void MDTextArea::updateLabel() {
     float scrollTop = container->getPositionY() + container->getContentHeight();
 
     m_impl->m_press = {};
+
+    auto& remoteImages = m_impl->m_remoteImages;
+    remoteImages.textArea = this;
+    findLoadingRemoteImages(container, remoteImages.pending);
+    for (auto& placeholder : remoteImages.pending) {
+        placeholder->removeFromParentAndCleanup(false);
+    }
+
     container->removeAllChildren();
 
     m_impl->m_links.clear();
+    s_remoteImages = &remoteImages;
     float h = renderMarkdown(
         parsed.unwrap(), m_impl->m_config,
         contentWidth, padding,
         container, &m_impl->m_links
     );
+    s_remoteImages = nullptr;
+    remoteImages.pending.clear();
 
     container->setContentSize({fullWidth, h});
-    m_impl->waitForRemoteImages(this, container);
 
     if (m_impl->m_scrollLayer) {
-        if (m_impl->m_keepScroll) {
+        if (m_impl->m_remoteImages.keepScroll) {
             float viewHeight = m_impl->m_scrollLayer->getContentHeight();
             container->setPositionY(std::clamp(scrollTop - h, std::min(viewHeight - h, 0.f), 0.f));
         } else {
