@@ -12,6 +12,8 @@ body:
       options:
         - label: I confirm that this crash is NOT related to a mod but directly to Geode Loader itself.
           required: true
+        - label: I confirm that this crash persists even with Safe Mode enabled.
+          required: true
   - type: dropdown
     id: platform
     attributes:
