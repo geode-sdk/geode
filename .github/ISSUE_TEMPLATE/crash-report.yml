@@ -8,6 +8,7 @@ body:
       description: |
         The Geode repository is for issues of *Geode Loader*, not individual mods created by other developers.
         When submitting a crash report, please make sure that the crash is *actually* related to ***Geode Loader itself*** and not to a mod or mod combination.
+        You can verify this by attempting to reproduce the crash in **[Safe Mode](https://geode-sdk.org/faq#what-is-safe-mode)**.
         Failing to do this will get your issue *closed without explanation*.
       options:
         - label: I confirm that this crash is NOT related to a mod but directly to Geode Loader itself.
