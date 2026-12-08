@@ -49,7 +49,12 @@ public:
 
     template <typename T> requires (std::is_integral_v<T> && !std::is_same_v<T, CharType>)
     void append(T value) {
-        this->append("{}" , value);
+        this->append("{}", value);
+    }
+
+    template <typename T> requires (std::is_integral_v<T> && !std::is_same_v<T, CharType>)
+    void appendLine(T value) {
+        this->append("{}\n", value);
     }
 
     template <typename... Args>
@@ -59,6 +64,12 @@ public:
             fmtStr,
             std::forward<Args>(args)...
         );
+    }
+
+    template <typename... Args>
+    void appendLine(fmt::format_string<Args...> fmtStr, Args&&... args) {
+        this->append(fmtStr, std::forward<Args>(args)...);
+        this->append('\n');
     }
 
     /// Places a null terminator into the buffer. Don't use this if more data needs to be written.

@@ -115,7 +115,7 @@ Result<> Loader::Impl::setup() {
     if (!this->getLaunchFlag("disable-crash-handler")) {
         log::info("Setting up crash handler");
         log::NestScope nest;
-        if (!crashlog::setupPlatformHandler()) {
+        if (!crashlog::setupHandler()) {
             log::debug("Failed to set up crash handler");
         }
     } else {
