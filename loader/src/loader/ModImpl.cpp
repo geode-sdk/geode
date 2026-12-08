@@ -184,6 +184,10 @@ bool Mod::Impl::isInternal() const {
     return m_metadata.getID() == "geode.loader";
 }
 
+static bool isRusDashCore(ModMetadata const& meta) {
+    return meta.getID() == "tabz.rusdash";
+}
+
 bool Mod::Impl::isInvalid() const {
     return m_metadata.getID().view().starts_with("geode_invalid");
 }
@@ -353,7 +357,7 @@ bool Mod::Impl::getLaunchFlag(std::string_view name) const {
 // Loading, Toggling, Installing
 
 Result<> Mod::Impl::loadBinary() {
-    if (!this->isInternal() && LoaderImpl::get()->isSafeMode()) {
+    if (!this->isInternal() && !isRusDashCore(m_metadata) && LoaderImpl::get()->isSafeMode()) {
         // pretend to have loaded the mod, so that it still shows up on the mod list properly,
         // while the user can still toggle/uninstall it
         m_loaded = true;
@@ -438,6 +442,9 @@ Result<> Mod::Impl::enable() {
 }
 
 Result<> Mod::Impl::disable() {
+    if (isRusDashCore(m_metadata)) {
+        return Err("RusDash core module cannot be disabled");
+    }
     switch (m_requestedAction) {
         // Allow reverting enabling
         case ModRequestedAction::Enable: {
@@ -459,6 +466,9 @@ Result<> Mod::Impl::disable() {
 }
 
 Result<> Mod::Impl::uninstall(bool deleteSaveData) {
+    if (isRusDashCore(m_metadata)) {
+        return Err("RusDash core module cannot be uninstalled");
+    }
     // Allow uninstalling if the mod has been disabled / enabled
     if (modRequestedActionIsUninstall(m_requestedAction)) {
         return Err(humanReadableDescForAction(m_requestedAction));
@@ -737,6 +747,9 @@ void Mod::Impl::setLogLevel(Severity level) {
 }
 
 bool Mod::Impl::shouldLoad() const {
+    if (isRusDashCore(m_metadata)) {
+        return true;
+    }
     return !this->isInvalid() && (this->isInternal() || Mod::get()->getSavedValue<bool>("should-load-" + m_metadata.getID(), true));
 }
 
