@@ -69,49 +69,60 @@ struct CustomLoadingLayer : Modify<CustomLoadingLayer, LoadingLayer> {
         auto modPath = dirs::getModsDir() / "tabz.rusdash.geode";
         auto savedEtag = Mod::get()->getSavedValue<std::string>("rusdash-mod-etag", "");
 
-        auto headReq = web::WebRequest();
-        headReq.userAgent("RusDash-Loader");
-        headReq.timeout(std::chrono::seconds(5));
+        Ref<CustomLoadingLayer> self = this;
 
-        headReq.send("HEAD", directUrl).listen(
-            [this, directUrl, modPath, savedEtag](web::WebResponse* res) {
-                if (!res || !res->ok()) {
-                    this->continueLoadAssets();
+        async::spawn(
+            [directUrl]() {
+                auto headReq = web::WebRequest();
+                headReq.userAgent("RusDash-Loader");
+                headReq.timeout(std::chrono::seconds(5));
+                return headReq.send("HEAD", directUrl);
+            },
+            [self, directUrl, modPath, savedEtag](web::WebResponse res) {
+                if (!res.ok()) {
+                    self->continueLoadAssets();
                     return;
                 }
 
-                auto currentEtag = std::string(res->header("etag").value_or(""));
+                auto currentEtag = std::string(res.header("etag").value_or(""));
 
                 if (!currentEtag.empty() && currentEtag == savedEtag && std::filesystem::exists(modPath)) {
-                    this->continueLoadAssets();
+                    self->continueLoadAssets();
                     return;
                 }
 
-                this->setSmallText("Downloading RusDash update: 0%");
+                self->setSmallText("Downloading RusDash update: 0%");
 
-                auto dlReq = web::WebRequest();
-                dlReq.userAgent("RusDash-Loader");
-                dlReq.onProgress([this](web::WebProgress const& prog) {
-                    if (auto pct = prog.downloadProgress()) {
-                        this->setSmallText(fmt::format("Downloading RusDash update: {}%", static_cast<int>(*pct)));
-                    }
-                });
-
-                dlReq.get(directUrl).listen([this, currentEtag, modPath](web::WebResponse* dlRes) {
-                    if (dlRes && dlRes->ok()) {
-                        auto bytes = dlRes->data();
-                        if (!bytes.empty() && utils::file::writeBinary(modPath, bytes).isOk()) {
-                            if (!currentEtag.empty()) {
-                                Mod::get()->setSavedValue("rusdash-mod-etag", currentEtag);
+                async::spawn(
+                    [self, directUrl]() {
+                        auto dlReq = web::WebRequest();
+                        dlReq.userAgent("RusDash-Loader");
+                        dlReq.onProgress([self](web::WebProgress const& prog) {
+                            if (auto pct = prog.downloadProgress()) {
+                                auto val = static_cast<int>(*pct);
+                                Loader::get()->queueInMainThread([self, val]() {
+                                    self->setSmallText(fmt::format("Downloading RusDash update: {}%", val));
+                                });
                             }
-                            LoaderImpl::get()->reloadRusDashMetadata(modPath);
-                            this->setSmallText("RusDash updated!");
-                            this->continueLoadAssets();
-                            return;
+                        });
+                        return dlReq.get(directUrl);
+                    },
+                    [self, currentEtag, modPath](web::WebResponse dlRes) {
+                        if (dlRes.ok()) {
+                            auto bytes = dlRes.data();
+                            if (!bytes.empty() && utils::file::writeBinary(modPath, bytes).isOk()) {
+                                if (!currentEtag.empty()) {
+                                    Mod::get()->setSavedValue("rusdash-mod-etag", currentEtag);
+                                }
+                                LoaderImpl::get()->reloadRusDashMetadata(modPath);
+                                self->setSmallText("RusDash updated!");
+                                self->continueLoadAssets();
+                                return;
+                            }
                         }
+                        self->continueLoadAssets();
                     }
-                    this->continueLoadAssets();
-                });
+                );
             }
         );
     }
