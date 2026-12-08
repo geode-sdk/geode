@@ -825,7 +825,7 @@ void Loader::Impl::refreshModGraph() {
         utils::thread::setName("Main");
 
         log::info("Loading non-early mods");
-        this->continueRefreshModGraph();
+        //this->continueRefreshModGraph();
     });
 }
 
