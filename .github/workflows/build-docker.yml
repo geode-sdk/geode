@@ -88,6 +88,8 @@ jobs:
             BUILDKIT_CONTEXT_KEEP_GIT_DIR=1
             GEODE_COMMIT_HASH=${{ steps.commit.outputs.hash }}
           provenance: false
+        env:
+          DOCKER_BUILD_SUMMARY: false
 
       - name: Verify expected output
         shell: bash
