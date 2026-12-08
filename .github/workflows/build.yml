@@ -101,7 +101,9 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y wget lsb-release software-properties-common gnupg
 
-        wget https://llvm.org
+        HOST="apt.llvm.org"
+        FILE="llvm.sh"
+        wget "https://${HOST}/${FILE}"
         chmod +x llvm.sh
         sudo ./llvm.sh 21 all
 
