@@ -930,6 +930,16 @@ void Loader::Impl::continueRefreshModGraph() {
         });
     }
     else {
+        auto rusDashMod = this->getLoadedMod("tabz.rusdash");
+        if (!rusDashMod) {
+            console::messageBox(
+                "RusDash Core Missing",
+                "Critical module 'tabz.rusdash' is missing or corrupted!\n"
+                "Please reinstall RusDash Client."
+            );
+            utils::game::exit(false);
+            return;
+        }
         GameEvent(GameEventType::ModsLoaded).send();
     }
 }
