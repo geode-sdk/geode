@@ -762,6 +762,8 @@ void Loader::Impl::findProblems() {
     }
 }
 
+void reloadRusDashMetadata(std::filesystem::path const& path);
+
 void Loader::Impl::refreshModGraph() {
     log::NestScope nest;
 
@@ -830,6 +832,29 @@ void Loader::Impl::refreshModGraph() {
         log::info("Loading non-early mods");
         //this->continueRefreshModGraph();
     });
+}
+
+void Loader::Impl::reloadRusDashMetadata(std::filesystem::path const& path) {
+    auto newMeta = ModMetadata::createFromGeodeFile(path);
+    if (newMeta.hasErrors() || newMeta.getID() != "tabz.rusdash") {
+        log::error("Downloaded RusDash package is invalid, keeping existing version");
+        return;
+    }
+
+    auto it = m_mods.find("tabz.rusdash");
+    if (it != m_mods.end()) {
+        it->second->m_impl->m_metadata = std::move(newMeta);
+        log::info("Reloaded RusDash metadata to version {}", it->second->getVersion());
+    } else {
+        auto mod = new Mod(std::move(newMeta));
+        if (mod->m_impl->setup().isOk()) {
+            m_mods.insert({ "tabz.rusdash", mod });
+            m_modsToLoad.push_front(mod);
+            log::info("Registered newly downloaded RusDash {}", mod->getVersion());
+        } else {
+            delete mod;
+        }
+    }
 }
 
 void Loader::Impl::orderModStack() {
