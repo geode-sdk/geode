@@ -13,10 +13,6 @@ on:
         required: false
         default: true
         type: boolean
-  push:
-    branches:
-    - '**'
-    - '!no-build-**'
 
 env:
   CPM_SOURCE_CACHE: ${{ github.workspace }}/cpm-cache
