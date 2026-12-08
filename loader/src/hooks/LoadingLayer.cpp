@@ -148,6 +148,9 @@ struct CustomLoadingLayer : Modify<CustomLoadingLayer, LoadingLayer> {
 
     void setupLoadingMods() {
         if (Loader::get()->getLoadingState() != Loader::LoadingState::Done) {
+            if (Loader::get()->getLoadingState() == Loader::LoadingState::Mods && LoaderImpl::get()->m_refreshingModCount == 0) {
+                LoaderImpl::get()->continueRefreshModGraph();
+            }
             this->updateLoadedModsLabel();
             this->waitLoadAssets();
         }
