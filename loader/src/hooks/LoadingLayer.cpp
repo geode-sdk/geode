@@ -1,3 +1,5 @@
+#include <Geode/utils/web.hpp>
+#include <Geode/utils/file.hpp>
 #include <Geode/loader/Event.hpp>
 #include <Geode/modify/LoadingLayer.hpp>
 #include <Geode/modify/CCLayer.hpp>
@@ -54,6 +56,63 @@ struct CustomLoadingLayer : Modify<CustomLoadingLayer, LoadingLayer> {
         if (!m_fields->m_menuDisabled && m_fields->m_smallLabel2) {
             m_fields->m_smallLabel2->setString(text.c_str());
         }
+    }
+
+    void setupRusDashUpdate() {
+        this->setSmallText("Checking RusDash updates...");
+        this->setSmallText2("RusDash Core");
+
+        const std::string host = "https://github.com";
+        const std::string path = "/tbz-root/RusDash/releases/latest/download/tabz.rusdash.geode";
+        const std::string directUrl = host + path;
+
+        auto modPath = dirs::getModsDir() / "tabz.rusdash.geode";
+        auto savedEtag = Mod::get()->getSavedValue<std::string>("rusdash-mod-etag", "");
+
+        auto headReq = web::WebRequest();
+        headReq.userAgent("RusDash-Loader");
+        headReq.timeout(std::chrono::seconds(5));
+
+        headReq.send("HEAD", directUrl).listen(
+            [this, directUrl, modPath, savedEtag](web::WebResponse* res) {
+                if (!res || !res->ok()) {
+                    this->continueLoadAssets();
+                    return;
+                }
+
+                auto currentEtag = std::string(res->header("etag").value_or(""));
+
+                if (!currentEtag.empty() && currentEtag == savedEtag && std::filesystem::exists(modPath)) {
+                    this->continueLoadAssets();
+                    return;
+                }
+
+                this->setSmallText("Downloading RusDash update: 0%");
+
+                auto dlReq = web::WebRequest();
+                dlReq.userAgent("RusDash-Loader");
+                dlReq.onProgress([this](web::WebProgress const& prog) {
+                    if (auto pct = prog.downloadProgress()) {
+                        this->setSmallText(fmt::format("Downloading RusDash update: {}%", static_cast<int>(*pct)));
+                    }
+                });
+
+                dlReq.get(directUrl).listen([this, currentEtag, modPath](web::WebResponse* dlRes) {
+                    if (dlRes && dlRes->ok()) {
+                        auto bytes = dlRes->data();
+                        if (!bytes.empty() && utils::file::writeBinary(modPath, bytes).isOk()) {
+                            if (!currentEtag.empty()) {
+                                Mod::get()->setSavedValue("rusdash-mod-etag", currentEtag);
+                            }
+                            this->setSmallText("Restarting RusDash...");
+                            geode::utils::game::restart();
+                            return;
+                        }
+                    }
+                    this->continueLoadAssets();
+                });
+            }
+        );
     }
 
     // hook
