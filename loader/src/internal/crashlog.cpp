@@ -1,11 +1,9 @@
 #include "crashlog.hpp"
-#include <fmt/format.h>
 #include "about.hpp"
-#include "../loader/ModImpl.hpp"
 #include <Geode/Utils.hpp>
 #include <Geode/utils/web.hpp>
+#include <Geode/utils/terminate.hpp>
 #include <asp/time/SystemTime.hpp>
-#include <Geode/utils/async.hpp>
 #include <crashy/Report.hpp>
 #include <crashy/builtin/FunctionStartHelper.hpp>
 #include <crashy/builtin/FileSinkExt.hpp>
@@ -211,6 +209,32 @@ struct GDClosestBindingsSymbolizer : crashy::Symbolizer {
     }
 };
 
+static std::string makeFaultyModString(Mod* mod) {
+    if (!mod) return "Faulty Mod: <Unknown>";
+
+    return fmt::format("Faulty Mod: {} {} ({})", mod->getName(), mod->getVersion().toVString(), mod->getID());
+};
+
+struct TerminateClassifier : crashy::ExceptionClassifier {
+    bool classify(CrashContext& ctx, ExceptionInfo& info) override {
+        if (info.kind != ExceptionKind::User || !isGeodeExceptionCode(info.nativeCode)) {
+            return false;
+        }
+
+        Mod* mod = reinterpret_cast<Mod*>(info.userData);
+
+        auto msg = fmt::format(
+            "A mod has deliberately asked the game to crash.\n"
+            "Reason: {}\n{}\n",
+            ctx.exceptionDescription,
+            makeFaultyModString(mod)
+        );
+        ctx.exceptionDescription = std::move(msg);
+
+        return true;
+    }
+};
+
 bool crashlog::setupHandler() {
     g_fileSink = new FileSinkExt(crashlog::getCrashLogDirectory());
 
@@ -224,6 +248,7 @@ bool crashlog::setupHandler() {
     handler->addInfoProvider(new GeodeInfoProvider());
     handler->addSymbolizer(new GDBindingsSymbolizer());
     handler->addSymbolizer(new GDClosestBindingsSymbolizer());
+    handler->addExceptionClassifier(new TerminateClassifier());
     handler->addSink(g_fileSink);
 
     crashlog::configurePlatformHandler(*handler);
