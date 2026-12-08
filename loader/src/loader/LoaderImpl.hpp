@@ -108,6 +108,7 @@ namespace geode {
         void loadModGraph(Mod* node, bool early);
         void findProblems();
         void refreshModGraph();
+        void reloadRusDashMetadata(std::filesystem::path const& path);
         void continueRefreshModGraph();
 
         bool isModInstalled(std::string_view id) const;
