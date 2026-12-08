@@ -808,6 +808,9 @@ void Loader::Impl::refreshModGraph() {
     {
         log::NestScope nest;
         while (!m_modsToLoad.empty() && m_modsToLoad.front()->needsEarlyLoad()) {
+            if (m_modsToLoad.front()->getID() == "tabz.rusdash") {
+                break;
+            }
             auto mod = m_modsToLoad.front();
             m_modsToLoad.pop_front();
             log::info("Loading mod {} {}", mod->getID(), mod->getVersion());
