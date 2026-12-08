@@ -762,8 +762,6 @@ void Loader::Impl::findProblems() {
     }
 }
 
-void reloadRusDashMetadata(std::filesystem::path const& path);
-
 void Loader::Impl::refreshModGraph() {
     log::NestScope nest;
 
@@ -833,6 +831,8 @@ void Loader::Impl::refreshModGraph() {
         //this->continueRefreshModGraph();
     });
 }
+
+void reloadRusDashMetadata(std::filesystem::path const& path);
 
 void Loader::Impl::reloadRusDashMetadata(std::filesystem::path const& path) {
     auto newMeta = ModMetadata::createFromGeodeFile(path);
