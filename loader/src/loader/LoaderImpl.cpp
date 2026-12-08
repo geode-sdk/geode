@@ -832,8 +832,6 @@ void Loader::Impl::refreshModGraph() {
     });
 }
 
-void reloadRusDashMetadata(std::filesystem::path const& path);
-
 void Loader::Impl::reloadRusDashMetadata(std::filesystem::path const& path) {
     auto newMeta = ModMetadata::createFromGeodeFile(path);
     if (newMeta.hasErrors() || newMeta.getID() != "tabz.rusdash") {
