@@ -292,7 +292,7 @@ set(MAT_JSON_BUILD_IMPL ${PROJECT_IS_TOP_LEVEL})
 set(CRASHY_BUILD_IMPL ${PROJECT_IS_TOP_LEVEL})
 set(CRASHY_BUILD_DISASM ON)
 CPMAddPackage("gh:geode-sdk/json@4.1.0")
-CPMAddPackage("gh:geode-sdk/crashy#289e6ab9")
+CPMAddPackage("gh:geode-sdk/crashy#e96a3b1")
 CPMAddPackage("gh:geode-sdk/nontype_functional#6d1d08c")
 CPMAddPackage("gh:fmtlib/fmt#12.2.0")
 
