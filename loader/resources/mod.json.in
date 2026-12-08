@@ -43,7 +43,6 @@
                 "size": 80,
                 "charset": "32-126,1024-1279,8226"
             }
-        }
         },
         "sprites": [
             "images/*.png",
