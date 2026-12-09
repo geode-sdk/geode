@@ -109,6 +109,7 @@ struct GeodeInfoProvider : crashy::InfoProvider {
         auto mods = Loader::get()->getAllMods();
         StringBuffer<> body;
         body.appendLine("Loader Version: {}", Loader::get()->getVersion().toVString());
+        body.appendLine("Geometry Dash Version: {}", Loader::get()->getGameVersion());
         body.appendLine("Platform: {}", platform::getString());
         body.appendLine("Loader Commit: {}", about::getLoaderCommitHash());
         body.appendLine("Bindings Commit: {}", about::getBindingsCommitHash());
