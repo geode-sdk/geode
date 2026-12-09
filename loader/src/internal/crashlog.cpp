@@ -102,7 +102,6 @@ struct GeodeInfoProvider : crashy::InfoProvider {
         StringBuffer<> prelude;
         prelude.appendLine("{}", ctx.crashTime.toString(true));
         prelude.appendLine("Whoopsies! An unhandled exception has occurred.");
-        // TODO: It appears that the crash occurred while executing code from the "dankmeme.globed2" mod. Please submit this crash report to its developers (dankmeme) for assistance.
         report.setPrelude(prelude.str());
 
         // build the Geode information section
