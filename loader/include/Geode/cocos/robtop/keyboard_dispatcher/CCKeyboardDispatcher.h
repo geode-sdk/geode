@@ -14,6 +14,7 @@ class CCKeyboardActionManager;
 // @note RobTop Addition
 class CC_DLL CCKeyboardDispatcher : public CCObject
 {
+	GEODE_FRIEND_MODIFY
 public:
 	GEODE_CUSTOM_CONSTRUCTOR_COCOS(CCKeyboardDispatcher, CCObject)
 	CCKeyboardDispatcher();
