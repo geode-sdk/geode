@@ -157,6 +157,7 @@ struct GDBindingsSymbolizer : crashy::FunctionStartHelper {
             // already symbolized
             return false;
         }
+        if (!frame.image) return false;
 
         auto base = frame.image->base;
         auto startImageOffset = start.start.distance(base);
@@ -187,6 +188,7 @@ struct GDClosestBindingsSymbolizer : crashy::Symbolizer {
             // already symbolized
             return false;
         }
+        if (!frame.image) return false;
 
         auto base = frame.image->base;
         bool isGD = base.value == geode::base::get();

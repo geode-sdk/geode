@@ -16,13 +16,18 @@ PVOID GeodeFunctionTableAccess64(HANDLE hProcess, DWORD64 AddrBase);
 extern bool showCustomCrashlogWindow(std::string_view text, asp::fs::PathView crashlogPath);
 
 struct WindowSink : crashy::Sink {
-    virtual void process(crashy::CrashReport& report) override {
+    void process(crashy::CrashReport& report) override {
         auto text = report.toString();
 
         if (!showCustomCrashlogWindow(text, crashlog::getSavedCrashLog())) {
             // if the window fails to show, we show a message box instead
             MessageBoxW(nullptr, utils::string::utf8ToWide(text).c_str(), L"Geometry Dash Crashed", MB_ICONERROR);
         }
+    }
+
+    int priority() const noexcept override {
+        // we want the window shown as the very last thing
+        return crashy::Priority::Lowest;
     }
 };
 
