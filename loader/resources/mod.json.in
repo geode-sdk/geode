@@ -206,6 +206,12 @@
             "max": 100,
             "name": "Server Cache Size Limit",
             "description": "Limits the size of the cache used for loading mods. Higher values result in higher memory usage."
+        },
+        "markdown-remote-images": {
+            "type": "bool",
+            "default": true,
+            "name": "Load Images in Mod Descriptions",
+            "description": "Load images from the web in mod descriptions and changelogs. <cy>The website hosting an image can see your IP address.</c>"
         }
     },
     "issues": {
