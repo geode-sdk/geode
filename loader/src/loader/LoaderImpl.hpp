@@ -156,8 +156,6 @@ namespace geode {
 
         Result<> extractBinary(ModMetadata metadata);
 
-        bool userTriedToLoadDLLs() const;
-
         void addProblem(LoadProblem const& problem);
 
         bool m_forceSafeMode = false;

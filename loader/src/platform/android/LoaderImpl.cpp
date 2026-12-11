@@ -52,10 +52,6 @@ std::string Loader::Impl::getGameVersion() {
     return m_gdVersion;
 }
 
-bool Loader::Impl::userTriedToLoadDLLs() const {
-    return false;
-}
-
 bool Loader::Impl::supportsLaunchArguments() const {
     return true;
 }

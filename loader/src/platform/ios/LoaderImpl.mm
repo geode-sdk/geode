@@ -70,10 +70,6 @@ void geode::ipc::setup() {
     log::warn("IPC is not supported on this platform");
 }
 
-bool Loader::Impl::userTriedToLoadDLLs() const {
-    return false;
-}
-
 bool Loader::Impl::supportsLaunchArguments() const {
     return true;
 }

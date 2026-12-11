@@ -8,8 +8,6 @@
 
 using namespace geode::prelude;
 
-#include <Psapi.h>
-
 #include "gdTimestampMap.hpp"
 std::string Loader::Impl::getGameVersion() {
     if (m_gdVersion.empty()) {
@@ -19,66 +17,6 @@ std::string Loader::Impl::getGameVersion() {
         m_gdVersion = timestampToVersion(timestamp);
     }
     return m_gdVersion;
-}
-
-bool Loader::Impl::userTriedToLoadDLLs() const {
-    static StringSet KNOWN_MOD_DLLS {
-        "betteredit-v4.0.5.dll",
-        "betteredit-v4.0.5-min.dll",
-        "betteredit-v4.0.3.dll",
-        "betteredit.dll",
-        "gdshare-v0.3.4.dll",
-        "gdshare-v0.3.5.dll",
-        "gdshare.dll",
-        "hackpro.dll",
-        "hackproldr.dll",
-        "quickldr.dll",
-        "minhook.x32.dll",
-        "iconsave.dll",
-        "menuanim.dll",
-        "volumecontrol.dll",
-        "customsplash.dll",
-        "scrollanyinput-v1.1.dll",
-        "alttabfix-v1.0.dll",
-        "sceneswitcher-v1.1.dll",
-        "gdantialiasing.dll",
-        "textureldr.dll",
-        "run-info.dll",
-        "roastedmarshmellow.dll",
-        "toastedmarshmellow.dll",
-        "gdh.dll",
-        "mimalloc.dll",
-    };
-
-    bool triedToLoadDLLs = false;
-
-    // Check for .DLLs in mods dir
-    if (auto files = file::readDirectory(dirs::getModsDir(), true)) {
-        for (auto& file : files.unwrap()) {
-            if (file.extension() == ".dll") {
-                triedToLoadDLLs = true;
-            }
-        }
-    }
-
-    // Check all loaded DLLs in the process
-    std::array<HMODULE, 1024> mods;
-    DWORD needed;
-    auto process = GetCurrentProcess();
-
-    if (EnumProcessModules(process, mods.data(), mods.size(), &needed)) {
-        for (auto i = 0; i < (needed / sizeof(HMODULE)); i++) {
-            std::array<wchar_t, MAX_PATH> modName;
-            if (GetModuleFileNameExW(process, mods[i], modName.data(), modName.size())) {
-                auto u8name = asp::fs::Path::fromWide(modName.data()).filename().value_or("");
-                if (KNOWN_MOD_DLLS.count(string::trim(string::toLower(std::string{u8name})))) {
-                    triedToLoadDLLs = true;
-                }
-            }
-        }
-    }
-
-    return triedToLoadDLLs;
 }
 
 bool Loader::Impl::supportsLaunchArguments() const {

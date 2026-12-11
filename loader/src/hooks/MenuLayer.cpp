@@ -173,27 +173,6 @@ struct CustomMenuLayer : Modify<CustomMenuLayer, MenuLayer> {
             popup.showQueue();
         }
 
-        // show if the user tried to be naughty and load arbitrary DLLs
-        static bool shownTriedToLoadDlls = false;
-        if (!isSafeMode && !shownTriedToLoadDlls) {
-            shownTriedToLoadDlls = true;
-            if (LoaderImpl::get()->userTriedToLoadDLLs()) {
-                auto popup = PopupManager::get().quickPopup(
-                    "Hold up!",
-                    "It appears that you have tried to <cr>load DLLs</c> with Geode. "
-                    "Please note that <cy>Geode is incompatible with ALL DLLs</c>, "
-                    "as they can cause Geode mods to <cr>error</c>, or even "
-                    "<cr>crash</c>.\n\n"
-                    "Remove the DLLs / other mod loaders you have, or <cr>proceed at "
-                    "your own risk.</c>",
-                    "OK"
-                );
-
-                popup->m_noElasticity = true;
-                popup.showQueue();
-            }
-        }
-
         // show auto update message
         static bool shownUpdateInfo = false;
         if (updater::isNewUpdateDownloaded() && !shownUpdateInfo) {
@@ -237,7 +216,7 @@ struct CustomMenuLayer : Modify<CustomMenuLayer, MenuLayer> {
         }
 
         // show unsupported warning
-        // this is dedicated to everyone forcing this to run on GD versions 
+        // this is dedicated to everyone forcing this to run on GD versions
         // that don't have Geode support at all (e.g. 2.2090)
         static bool shownUnsupportedWarning = false;
         if (

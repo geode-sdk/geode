@@ -176,10 +176,6 @@ void geode::ipc::setup() {
     log::debug("IPC set up");
 }
 
-bool Loader::Impl::userTriedToLoadDLLs() const {
-    return false;
-}
-
 bool gameVersionIsAmbiguous(std::string gameVersion) {
     return gameVersion == "2.207" || gameVersion == "2.208" || gameVersion == "2.209";
 }
