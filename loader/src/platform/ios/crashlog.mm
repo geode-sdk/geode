@@ -1,5 +1,5 @@
 #include <crashlog.hpp>
-#include <mach-o/loader.h>
+#include <crashy/module/MachOModule.hpp>
 
 using namespace geode::prelude;
 using namespace crashy;
@@ -13,13 +13,13 @@ struct JitlessCaveSymbolizer : crashy::Symbolizer {
         if (!isGD) return false;
 
         RVA offset = frame.imageOffset();
-        this->initialize();
+        if (!this->initialize()) {
+            return false;
+        }
 
-        for (auto& range : m_caveRanges) {
-            if (range.contains(offset)) {
-                frame.description = "jitless code cave";
-                return true;
-            }
+        if (m_caveRange.contains(offset)) {
+            frame.description = "jitless code cave";
+            return true;
         }
 
         return false;
@@ -31,47 +31,21 @@ struct JitlessCaveSymbolizer : crashy::Symbolizer {
     }
 
 private:
-    std::vector<RVARange> m_caveRanges;
+    RVARange m_caveRange;
     bool m_initialized = false;
 
-    void initialize() {
-        if (m_initialized) return;
+    bool initialize() {
+        if (m_initialized) return true;
 
-        Address addr = geode::base::get();
-        auto header = addr.ptr<const mach_header_64>();
+        auto module = getMachOModule(geode::base::get());
+        if (!module) return false;
 
-        uintptr_t textVMAddr = 0;
-        std::vector<AddressRange> sections;
+        auto section = module.getSectionByName("__custom");
+        if (!section) return false;
 
-        auto cmd = reinterpret_cast<const load_command*>(header + 1);
-        for (uint32_t i = 0; i < header->ncmds; i++) {
-            if (cmd->cmd == LC_SEGMENT_64) {
-                auto seg = reinterpret_cast<const segment_command_64*>(cmd);
-                if (strcmp(seg->segname, SEG_TEXT) == 0) {
-                    textVMAddr = seg->vmaddr;
-                }
-
-                auto sects = reinterpret_cast<const section_64*>(seg + 1);
-                for (uint32_t j = 0; j < seg->nsects; j++) {
-                    auto& sect = sects[j];
-                    std::string_view sname{sect.sectname, strnlen(sect.sectname, sizeof(sect.sectname))};
-                    if (sname == "__custom") {
-                        sections.push_back(AddressRange(sect.addr, sect.size));
-                    }
-                }
-            }
-
-            cmd = reinterpret_cast<const load_command*>(reinterpret_cast<const char*>(cmd) + cmd->cmdsize);
-        }
-
-        for (auto& range : sections) {
-            m_caveRanges.push_back(RVARange{
-                RVA(range.low.value - textVMAddr),
-                RVA(range.high.value - textVMAddr),
-            });
-        }
-
+        m_caveRange = section->range;
         m_initialized = true;
+        return true;
     }
 };
 
