@@ -137,6 +137,7 @@ elseif (GEODE_TARGET_PLATFORM STREQUAL "Android32")
 	)
 
 	target_link_libraries(${PROJECT_NAME} INTERFACE
+		c++_shared
 		c
 		unwind
 		${GEODE_LOADER_PATH}/include/link/android32/libcocos2dcpp.so
@@ -162,6 +163,7 @@ elseif (GEODE_TARGET_PLATFORM STREQUAL "Android64")
 	)
 
 	target_link_libraries(${PROJECT_NAME} INTERFACE
+		c++_shared
 		c
 		unwind
 		${GEODE_LOADER_PATH}/include/link/android64/libcocos2dcpp.so
