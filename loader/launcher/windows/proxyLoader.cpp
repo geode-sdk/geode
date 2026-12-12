@@ -14,7 +14,7 @@ constexpr wchar_t REDIST_ERROR[] = L"Could not load Geode!\n"
     "This is likely due to an outdated redist package.\n"
     "Do you want to update Microsoft Visual C++ Redistributable to try to fix this issue?";
 constexpr wchar_t ALT_REDIST_ERROR[] = L"Could not load Geode!\n\n"
-    "Please **delete** the following files from your Geometry Dash directory and try again: ";
+    "Please **delete** the following files from your Neo PS directory and try again: ";
 constexpr wchar_t OUTDATED_REDIST[] = L"Your installed Microsoft Visual C++ Redistributable is outdated.\n"
     "This can cause random crashes and Geode might not work at all.\n\n"
     "Do you want to update it to fix this issue?";
@@ -22,7 +22,7 @@ constexpr wchar_t GEODE_NOT_FOUND_ERROR[] = L"Could not find Geode.dll!\n"
     "To fix this issue, please download the installer again and re-install Geode.\n"
     "Also make sure your antivirus is not blocking the file.\n\n"
     "Open the download page?";
-constexpr wchar_t BAD_EXE_FORMAT_ERROR[] = L"Your installation of Geode is corrupted.\n"
+constexpr wchar_t BAD_EXE_FORMAT_ERROR[] = L"Your installation of Geode Loader is corrupted.\n"
     "To fix this issue, please download the installer again and re-install Geode.\n\n"
     "Open the download page?";
 constexpr wchar_t SMART_APP_CONTROL_ERROR[] = L"Your installation of Geode is being blocked by Smart App Control.\n\n"
@@ -113,7 +113,7 @@ void downloadRedist() {
 }
 
 void openDownloadPage() {
-    ShellExecuteW(NULL, L"open", L"https://geode-sdk.org/install", NULL, NULL, SW_SHOWNORMAL);
+    ShellExecuteW(NULL, L"open", L"https://github.com/Omax64MXG4ming/geodeLoader/releases", NULL, NULL, SW_SHOWNORMAL);
     ExitProcess(0);
 }
 
