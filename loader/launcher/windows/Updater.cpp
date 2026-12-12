@@ -173,7 +173,7 @@ int main(int argc, char* argv[]) {
             L"and follow the instructions.\n\nOpen the download page?", 
             L"Geode Updater", MB_ICONINFORMATION | MB_YESNO
         ) == IDYES) {
-            ShellExecuteW(NULL, L"open", L"https://geode-sdk.org/install", NULL, NULL, TRUE);
+            ShellExecuteW(NULL, L"open", L"https://github.com/Omax64MXG4ming/geodeLoader/releases", NULL, NULL, TRUE);
         }
 
         return 0;
