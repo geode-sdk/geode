@@ -25,33 +25,33 @@ class $modify(NeoMenuMusicCheck, MenuLayer) {
             "</c>\n\n"
             "Would you like to download them now? But wait, If you have active mobile data now, don't do it.",
 
-            "Cancel",
+            "Later",
             "Download",
 
-            [self, missing](auto, bool confirmed) {
+[self, missing](auto, bool confirmed) {
+    // Cancelar: entrar al juego sin descargar canciones.
+    if (!confirmed) {
+        self->MenuLayer::onPlay(nullptr);
+        return;
+    }
 
-                // El usuario canceló.
-                if (!confirmed) {
-                    return;
-                }
-                // Descargar las canciones faltantes.
-                SongDownloadAlert::show(
-                    missing,
-
-                    [self](const std::vector<int>& failed) {
-                        if (!failed.empty()) {
-                            log::warn(
-                                "Neo PS: Continuing with {} "
-                                "missing song(s).",
-                                failed.size()
-                            );
-                        }
-                        // Continuar a Play independientemente
-                        // del resultado de las descargas.
-                        self->MenuLayer::onPlay(nullptr);
-                    }
+    // Descargar las canciones faltantes.
+    SongDownloadAlert::show(
+        missing,
+        [self](const std::vector<int>& failed) {
+            if (!failed.empty()) {
+                log::warn(
+                    "Neo PS: Continuing with {} missing song(s).",
+                    failed.size()
                 );
             }
+
+            // Continuar incluso si fallaron las descargas.
+            self->MenuLayer::onPlay(nullptr);
+        }
+    );
+}
+            
         );
     }
 };
