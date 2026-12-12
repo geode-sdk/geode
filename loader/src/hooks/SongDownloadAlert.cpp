@@ -30,6 +30,7 @@ namespace {
         CCLabelBMFont* m_progressLabel = nullptr;
         CustomSongWidget* m_songWidget = nullptr;
         CCPoint m_widgetPos;
+SongDownloadAlert::CompletionCallback m_callback = nullptr;
         bool m_registered = false;
 
         static Downloader* get() {
