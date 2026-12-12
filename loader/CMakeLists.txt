@@ -65,6 +65,8 @@ file(GLOB SOURCES CONFIGURE_DEPENDS
 	src/cocos2d-ext/zip/*.cpp
 	src/core/*.cpp
 	src/hooks/*.cpp
+	src/hooks/levels/*.cpp
+	src/hooks/More/*.cpp
 	src/ids/*.cpp
 	src/internal/*.cpp
 	src/server/*.cpp
