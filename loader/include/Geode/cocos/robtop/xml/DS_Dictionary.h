@@ -34,7 +34,7 @@ public:
 	bool loadRootSubDictFromString(std::string const&);
 
 	bool saveRootSubDictToFile(const char*);
-	bool saveRootSubDictToCompressedFile(const char*, bool unk);
+	bool saveRootSubDictToCompressedFile(const char* filename, bool xorEncrypted);
 	std::string saveRootSubDictToString();
 
 	bool stepIntoSubDictWithKey(const char*);
