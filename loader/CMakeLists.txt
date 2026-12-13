@@ -65,9 +65,9 @@ file(GLOB SOURCES CONFIGURE_DEPENDS
 	src/cocos2d-ext/zip/*.cpp
 	src/core/*.cpp
 	src/hooks/*.cpp
-	src/hooks/neops/*.cpp
 	src/hooks/levels/*.cpp
 	src/hooks/modify/*.cpp
+	src/hooks/neops/*.cpp
 	src/ids/*.cpp
 	src/internal/*.cpp
 	src/server/*.cpp
@@ -105,7 +105,7 @@ else()
 	)
 endif()
 
-set_source_files_properties(${OBJC_SOURCES} PROPERTIES
+set_source_filesproperties(${OBJC_SOURCES} PROPERTIES
 	SKIP_PRECOMPILE_HEADERS ON
 	SKIP_UNITY_BUILD_INCLUSION ON
 )
