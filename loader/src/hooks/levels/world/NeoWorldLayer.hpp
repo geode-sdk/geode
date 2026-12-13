@@ -14,4 +14,5 @@ public:
     void onClose(CCObject* sender);
     bool ccTouchBegan(CCTouch* touch, CCEvent* event) override;
     void registerWithTouchDispatcher() override;
+    void onSelectLevel(CCObject* sender);
 };
