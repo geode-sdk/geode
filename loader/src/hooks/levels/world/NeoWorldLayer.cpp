@@ -1,5 +1,7 @@
 #include "NeoWorldLayer.hpp"
-
+#include <Geode/binding/GameLevelManager.hpp>
+#include <Geode/binding/LevelInfoLayer.hpp>
+#include "NeoWorldLevels.hpp"
 NeoWorldLayer* NeoWorldLayer::create() {
     auto ret = new NeoWorldLayer();
 
@@ -68,6 +70,48 @@ bool NeoWorldLayer::init() {
     description->setScale(0.65f);
     panel->addChild(description);
 
+auto levelMenu = CCMenu::create();
+levelMenu->setPosition(ccp(
+    panelWidth / 2,
+    panelHeight / 2
+));
+
+panel->addChild(levelMenu, 5);
+
+int index = 0;
+
+for (auto const& info : NeoWorldLevels::levels) {
+    auto sprite = CCSprite::create("GJ_button_01.png");
+
+    if (!sprite)
+        continue;
+
+    auto label = CCLabelBMFont::create(
+        info.name,
+        "bigFont.fnt"
+    );
+
+    label->setPosition(sprite->getContentSize() / 2);
+    label->setScale(0.45f);
+    sprite->addChild(label);
+
+    auto button = CCMenuItemSpriteExtra::create(
+        sprite,
+        this,
+        menu_selector(NeoWorldLayer::onSelectLevel)
+    );
+
+    button->setTag(info.id);
+
+    button->setPosition(ccp(
+        ((index % 3) - 1) * 145.f,
+        45.f - (index / 3) * 85.f
+    ));
+
+    levelMenu->addChild(button);
+    ++index;
+}
+    
     auto comingSoon = CCLabelBMFont::create(
         "World levels will be added here.",
         "goldFont.fnt"
@@ -117,6 +161,27 @@ bool NeoWorldLayer::init() {
     this->setTouchEnabled(true);
 
     return true;
+}
+
+void NeoWorldLayer::onSelectLevel(CCObject* sender) {
+    int id = sender->getTag();
+
+    auto level = GameLevelManager::get()->getMainLevel(
+        id, true
+    );
+
+    if (!level) {
+        log::warn("Neo World: Could not load level {}", id);
+        return;
+    }
+
+    auto infoLayer = LevelInfoLayer::create(level, false);
+
+    if (infoLayer) {
+        CCDirector::sharedDirector()
+            ->getRunningScene()
+            ->addChild(infoLayer, 100);
+    }
 }
 
 void NeoWorldLayer::onClose(CCObject* sender) {
