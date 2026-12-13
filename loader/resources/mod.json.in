@@ -17,6 +17,9 @@
         "source": "https://github.com/omax64mxg4ming/geodeLoader"
     },
 		"early-load": true,
+		"dependencies": {
+		"geode.node-ids": ">=v1.24.0"
+	},
     "resources": {
         "fonts": {
             "mdFont": {
