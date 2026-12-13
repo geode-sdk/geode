@@ -111,15 +111,10 @@ Result<> Loader::Impl::setup() {
         });
     }
 
-    // on some platforms, using the crash handler overrides more convenient native handlers
-    if (!this->getLaunchFlag("disable-crash-handler")) {
-        log::info("Setting up crash handler");
-        log::NestScope nest;
-        if (!crashlog::setupPlatformHandler()) {
-            log::debug("Failed to set up crash handler");
-        }
-    } else {
-        log::info("Crash handler setup skipped");
+    log::info("Setting up crash handler");
+    log::NestScope nest;
+    if (!crashlog::setupHandler()) {
+        log::error("Failed to set up crash handler");
     }
 
     LoaderUpdateModResourcesEvent().listen([this](std::vector<Mod*> mods) {

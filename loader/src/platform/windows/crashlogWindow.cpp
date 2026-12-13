@@ -251,7 +251,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     return 0;
 }
 
-bool showCustomCrashlogWindow(std::string text, asp::fs::PathView crashlogPath) {
+bool showCustomCrashlogWindow(std::string_view text, asp::fs::PathView crashlogPath) {
     static constexpr auto WINDOW_CLASS_NAME = L"GeodeCrashHandlerWindow";
 
     auto wtext = utils::string::utf8ToWide(text);

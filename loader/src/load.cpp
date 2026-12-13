@@ -196,7 +196,7 @@ int geodeEntry(void* platformData) {
         }
     }
 
-    crashlog::setupPlatformHandlerPost();
+    crashlog::setupHandlerPostLoad();
 
     // delete old log files
 
