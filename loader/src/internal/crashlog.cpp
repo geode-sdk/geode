@@ -76,8 +76,8 @@ std::string_view crashlog::lookupFunctionByOffset(uintptr_t address) {
     return {};
 }
 
-struct TulipSymbolizer : crashy::Symbolizer {
-    bool symbolize(crashy::CrashContext& ctx, crashy::StackFrame& frame) override {
+struct TulipSymbolizer : Symbolizer {
+    bool symbolize(CrashContext& ctx, StackFrame& frame) override {
         auto tinfo = tulip::hook::getFunctionInformation(frame.address.ptr());
         if (!tinfo) return false;
 
@@ -97,8 +97,8 @@ struct TulipSymbolizer : crashy::Symbolizer {
     }
 };
 
-struct GeodeInfoProvider : crashy::InfoProvider {
-    void provide(crashy::CrashContext& ctx, crashy::ReportBuilder& report) override {
+struct GeodeInfoProvider : InfoProvider {
+    void provide(CrashContext& ctx, ReportBuilder& report) override {
         StringBuffer<> prelude;
         prelude.appendLine("{}", ctx.crashTime.toString(true));
         prelude.appendLine("Whoopsies! An unhandled exception has occurred.");
@@ -151,7 +151,7 @@ struct GeodeInfoProvider : crashy::InfoProvider {
 };
 
 /// Symbolizer that searches for the start of the function and applies binding names if available
-struct GDBindingsSymbolizer : crashy::FunctionStartHelper {
+struct GDBindingsSymbolizer : FunctionStartHelper {
     bool symbolizeWithin(CrashContext& ctx, StackFrame& frame, FoundFunctionStart& start) override {
         if (!frame.symbol.empty()) {
             // already symbolized
@@ -182,7 +182,7 @@ struct GDBindingsSymbolizer : crashy::FunctionStartHelper {
 
 // Fallback symbolizer for when function start couldn't be found (some leaf funcs)
 // TODO: test if this is any useful
-struct GDClosestBindingsSymbolizer : crashy::Symbolizer {
+struct GDClosestBindingsSymbolizer : Symbolizer {
     bool symbolize(CrashContext& ctx, StackFrame& frame) override {
         if (!frame.symbol.empty()) {
             // already symbolized
@@ -217,7 +217,7 @@ static std::string makeFaultyModString(Mod* mod) {
     return fmt::format("Faulty Mod: {} {} ({})", mod->getName(), mod->getVersion().toVString(), mod->getID());
 };
 
-struct TerminateClassifier : crashy::ExceptionClassifier {
+struct TerminateClassifier : ExceptionClassifier {
     bool classify(CrashContext& ctx, ExceptionInfo& info) override {
         if (info.kind != ExceptionKind::User || !isGeodeExceptionCode(info.nativeCode)) {
             return false;

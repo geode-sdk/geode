@@ -15,8 +15,8 @@ PVOID GeodeFunctionTableAccess64(HANDLE hProcess, DWORD64 AddrBase);
 // defined in crashlogWindow.cpp
 extern bool showCustomCrashlogWindow(std::string_view text, asp::fs::PathView crashlogPath);
 
-struct WindowSink : crashy::Sink {
-    void process(crashy::CrashReport& report) override {
+struct WindowSink : Sink {
+    void process(CrashReport& report) override {
         auto text = report.toString();
 
         if (!showCustomCrashlogWindow(text, crashlog::getSavedCrashLog())) {
@@ -31,13 +31,13 @@ struct WindowSink : crashy::Sink {
     }
 };
 
-struct UnwindHook : crashy::WindowsUnwindHook {
-    void* entry(crashy::Address address) {
+struct UnwindHook : WindowsUnwindHook {
+    void* entry(Address address) {
         auto process = GetCurrentProcess();
         return GeodeFunctionTableAccess64(process, address);
     }
 
-    crashy::Address imageBase(crashy::Address address) {
+    Address imageBase(Address address) {
         return address.value & ~0xffffull;
     }
 };
@@ -48,7 +48,7 @@ void crashlog::configurePlatformHandler(CrashHandler& h) {
 }
 
 void crashlog::setupHandlerPostLoad() {
-    auto h = crashy::CrashHandler::get();
+    auto h = CrashHandler::get();
 
     for (auto& mod : Loader::get()->getAllMods()) {
         h->addSymbolSearchPath(mod->getTempDir());

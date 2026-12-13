@@ -4,7 +4,7 @@
 using namespace geode::prelude;
 using namespace crashy;
 
-struct JitlessCaveSymbolizer : crashy::Symbolizer {
+struct JitlessCaveSymbolizer : Symbolizer {
     bool symbolize(CrashContext& ctx, StackFrame& frame) override {
         if (!frame.image) return false;
 
