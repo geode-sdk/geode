@@ -4,14 +4,16 @@
 #include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/binding/LocalLevelManager.hpp>
 #include "NeoLevelResources.hpp"
+#include "world/NeoWorldLevels.hpp"
 
 using namespace geode::prelude;
 
 class $modify(NeoLevelTools, LevelTools) {
     static GJGameLevel* getLevel(int pLevelID, bool pLoaded) {
-     if (pLevelID >= 6001 && pLevelID <= 6012) {
-      NeoLevelResources::sync();
-     }
+if ((pLevelID >= 6001 && pLevelID <= 6012) ||
+    NeoWorldLevels::find(pLevelID)) {
+    NeoLevelResources::sync();
+}
         struct LevelInfo {
             int id;
             const char* name;
@@ -59,6 +61,28 @@ class $modify(NeoLevelTools, LevelTools) {
 
             return level;
         }
+
+// Neo World levels.
+if (auto info = NeoWorldLevels::find(pLevelID)) {
+    auto level = GJGameLevel::create();
+
+    if (!level)
+        return nullptr;
+
+    level->m_levelID = info->id;
+    level->m_levelName = info->name;
+    level->m_songID = info->song;
+    level->m_audioTrack = -1;
+    level->m_stars = info->stars;
+    level->m_difficulty = info->difficulty;
+    level->m_coins = 3;
+    level->m_levelType = GJLevelType::Main;
+
+    level->m_levelString =
+        LocalLevelManager::get()->getMainLevelString(info->id);
+
+    return level;
+}
 
         // All official levels retain their original behavior.
         return LevelTools::getLevel(pLevelID, pLoaded);
