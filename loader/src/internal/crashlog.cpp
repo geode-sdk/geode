@@ -1,6 +1,7 @@
 #include "crashlog.hpp"
 #include <fmt/format.h>
 #include "about.hpp"
+#include "redact.hpp"
 #include "../loader/ModImpl.hpp"
 #include <Geode/Utils.hpp>
 #include <Geode/utils/web.hpp>
@@ -302,11 +303,16 @@ std::string crashlog::writeCrashlog(
     file.append("\n== Installed Mods ==\n");
     printMods(file);
 
+    auto text = file.str();
+    if (auto redacted = redact::redactUserPaths(text)) {
+        text = std::move(*redacted);
+    }
+
     // save actual file
     outPath = crashlog::getCrashLogDirectory() / (getDateString(true) + ".log");
-    (void) utils::file::writeString(outPath, file.view());
+    (void) utils::file::writeString(outPath, text);
 
-    return file.str();
+    return text;
 }
 
 std::string crashlog::writeCrashlog(const CrashContext& ctx) {
