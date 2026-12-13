@@ -58,7 +58,21 @@ bool sync() {
             '/'
         );
 
+// Extract this ZIP entry into memory
+auto extracted = archive.extract(entry);
 
+if (!extracted) {
+    log::warn("NeoLevels: Cannot extract {}", name);
+    continue;
+}
+
+auto bytes = std::move(extracted).unwrap();
+
+std::string packaged(
+    bytes.begin(),
+    bytes.end()
+);
+        
 // Accept levels/<id>.txt and world/<id>.txt
 bool isWorld = false;
 std::string name;
@@ -117,32 +131,26 @@ if (isWorld) {
     }
 }
 
+auto destinationDir = targetDir;
+auto baselineDir = managedDir;
+
+if (isWorld) {
+    destinationDir /= "world";
+    baselineDir /= "world";
+
+    if (auto err = file::createDirectoryAll(destinationDir).err()) {
+        log::error("NeoLevels world directory: {}", err);
+        continue;
+    }
+
+    if (auto err = file::createDirectoryAll(baselineDir).err()) {
+        log::error("NeoLevels world baseline: {}", err);
+        continue;
+    }
+}
+
 auto destination = destinationDir / name;
 auto baseline = baselineDir / name;
-
-
-        auto current = file::readString(destination);
-        auto previous = file::readString(baseline);
-
-        // New file: install it.
-        if (!current) {
-            if (auto err = file::writeStringSafe(
-                destination, packaged
-            ).err()) {
-                log::error("NeoLevels: {}", err);
-                continue;
-            }
-
-            if (auto err = file::writeStringSafe(
-                baseline, packaged
-            ).err()) {
-                log::error("NeoLevels baseline: {}", err);
-                continue;
-            }
-
-            log::info("NeoLevels: Installed {}", name);
-            continue;
-        }
 
         // Existing file without baseline:
         // It belongs to the user, so preserve it.
