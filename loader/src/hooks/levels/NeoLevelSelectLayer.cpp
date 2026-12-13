@@ -27,7 +27,7 @@ class $modify(NeoLevelSelectLayer, LevelSelectLayer) {
 
         // Insert Neo levels immediately after Dash.
 
-       constexpr unsigned int DASH_INDEX = 18;
+       constexpr unsigned int DASH_INDEX = 22;
        unsigned int insertIndex = std::min(
          DASH_INDEX + 1,
          static_cast<unsigned int>(levels->count())
