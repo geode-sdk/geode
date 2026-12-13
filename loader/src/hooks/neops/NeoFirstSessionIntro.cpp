@@ -19,37 +19,40 @@ class $modify(NeoFirstSessionIntro, MenuLayer) {
         }
 
         // Crear los diálogos del NPC.
-        auto dialogLines = CCArray::create();
+    // REFIERE Well i don't meed to make the spaces in the lines... 🔥
+auto dialogLines = CCArray::create();
 
-        dialogLines->addObject(DialogObject::create(
-            "The Neo PS Bot",
-            "Welcome to <cy>Neo PS</c>!\n"
-            "I'm your guide. Let me introduce you "
-            "to this Experimental GDPS",
-            37,
-            1.0f,
-            false,
-            ccWHITE
-        ));
+dialogLines->addObject(DialogObject::create(
+    "The Neo PS Bot",
+    "Welcome to <cy>Neo PS</c>!\n"
+    "I'm your guide. Let me introduce you "
+    "to this experimental GDPS.",
+    37,
+    1.0f,
+    false,
+    ccWHITE
+));
 
-        dialogLines->addObject(DialogObject::create(
-            "The Neo PS Bot",
-            "I am Omar's assistant"
-            "He made changes to the game for you, so you can have a better experience.",
-            37,
-            1.0f,
-            false,
-            ccWHITE
-        ));
-  dialogLines->addObject(DialogObject::create(
-            "The Neo PS Bot",
-            "He hopes you enjoy Neo PS"
-            "and enjoy your adventure! :easy:",
-            37,
-            1.0f,
-            false,
-            ccWHITE
-        ));
+dialogLines->addObject(DialogObject::create(
+    "The Neo PS Bot",
+    "I'm Omar's assistant.\n"
+    "He made changes to the game to give "
+    "you a better experience.",
+    37,
+    1.0f,
+    false,
+    ccWHITE
+));
+
+dialogLines->addObject(DialogObject::create(
+    "The Neo PS Bot",
+    "He hopes you enjoy Neo PS "
+    "and have a great adventure!",
+    37,
+    1.0f,
+    false,
+    ccWHITE
+));
 
         // Crear la presentación.
         auto dialog = DialogLayer::createWithObjects(
