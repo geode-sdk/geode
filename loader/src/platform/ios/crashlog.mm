@@ -40,7 +40,7 @@ private:
         auto module = getMachOModule(geode::base::get());
         if (!module) return false;
 
-        auto section = module.getSectionByName("__custom");
+        auto section = module->getSectionByName("__custom");
         if (!section) return false;
 
         m_caveRange = section->range;
