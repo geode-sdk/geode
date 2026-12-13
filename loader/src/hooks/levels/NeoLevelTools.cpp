@@ -10,7 +10,7 @@ using namespace geode::prelude;
 
 class $modify(NeoLevelTools, LevelTools) {
     static GJGameLevel* getLevel(int pLevelID, bool pLoaded) {
-if ((pLevelID >= 6001 && pLevelID <= 6012) ||
+if ((pLevelID >= 23, 6001 && pLevelID <= 6012) ||
     NeoWorldLevels::find(pLevelID)) {
     NeoLevelResources::sync();
 }
@@ -23,6 +23,7 @@ if ((pLevelID >= 6001 && pLevelID <= 6012) ||
         };
 
         static const LevelInfo breezeLevels[] = {
+            {23, "Explorers", 23, 10, GJDifficulty::Insane},
             {6001, "Over The Clouds", 1096146, 3, GJDifficulty::Normal},
             {6002, "into the zone",   1100206, 5, GJDifficulty::Hard},
             {6003, "Ghost Ship",      1097395, 6, GJDifficulty::Harder},
