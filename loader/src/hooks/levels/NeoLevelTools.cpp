@@ -24,6 +24,9 @@ if ((pLevelID >= 23, 6001 && pLevelID <= 6012) ||
 
         static const LevelInfo breezeLevels[] = {
             {23, "Explorers", 23, 10, GJDifficulty::Insane},
+            {1001, "The Seven Seas", 1001, 2, GJDifficulty::Easy},
+            {1002, "Airbone Robots", 1002, 3, GJDifficulty::Normal},
+            {1003, "Viking Arena", 1003, 4, GJDifficulty::Hard},
             {6001, "Over The Clouds", 1096146, 3, GJDifficulty::Normal},
             {6002, "into the zone",   1100206, 5, GJDifficulty::Hard},
             {6003, "Ghost Ship",      1097395, 6, GJDifficulty::Harder},
