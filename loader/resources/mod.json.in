@@ -21,7 +21,7 @@
 		"geode.node-ids": {
 		 "version": ">=v1.24.0",
 	     "required": true
-    }
+    },
     "resources": {
         "fonts": {
             "mdFont": {
