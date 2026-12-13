@@ -1,4 +1,3 @@
-
 #include <Geode/Geode.hpp>
 #include <Geode/modify/LevelSelectLayer.hpp>
 
@@ -26,22 +25,29 @@ class $modify(NeoLevelSelectLayer, LevelSelectLayer) {
         // Keep all original Geometry Dash levels.
         int officialCount = levels->count();
 
-        // Append GD Breeze levels after official levels.
-        for (int id = 6001; id <= 6012; ++id) {
-            auto level = GameLevelManager::get()->getMainLevel(
-                id, true
-            );
+        // Insert Neo levels immediately after Dash.
 
-            if (!level) {
-                log::warn(
-                    "Neo Levels: Could not create level {}",
-                    id
-                );
-                continue;
-            }
+       constexpr unsigned int DASH_INDEX = 18;
+       unsigned int insertIndex = std::min(
+         DASH_INDEX + 1,
+         static_cast<unsigned int>(levels->count())
+         );
 
-            levels->addObject(level);
-        }
+          int addedCount = 0;
+    
+          for (int id = 6001; id <= 6012; ++id) {
+        auto level = GameLevelManager::get()->getMainLevel(
+        id, true
+       );
+              
+          if (!level) {
+           log::warn("Neo Levels: Could not create level {}", id);
+          continue;
+           }
+              
+        levels->insertObject(level, insertIndex++);
+       ++addedCount;
+      }
 
         // Rebuild the page dots.
         auto oldDots = CCArrayExt<CCSprite*>(
