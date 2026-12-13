@@ -58,55 +58,68 @@ bool sync() {
             '/'
         );
 
-        // Only accept levels/<numeric-id>.txt
-        constexpr char prefix[] = "levels/";
 
-        if (entryName.rfind(prefix, 0) != 0)
-            continue;
+// Accept levels/<id>.txt and world/<id>.txt
+bool isWorld = false;
+std::string name;
 
-        auto name = entryName.substr(sizeof(prefix) - 1);
+if (entryName.rfind("levels/", 0) == 0) {
+    name = entryName.substr(7);
+}
+else if (entryName.rfind("world/", 0) == 0) {
+    name = entryName.substr(6);
+    isWorld = true;
+}
+else {
+    continue;
+}
 
-        // Reject nested paths
-        if (name.find('/') != std::string::npos)
-            continue;
+// Reject nested paths.
+if (name.find('/') != std::string::npos)
+    continue;
 
-        // Only TXT files
-        if (name.size() <= 4 ||
-            name.substr(name.size() - 4) != ".txt")
-            continue;
+// Only TXT files.
+if (name.size() <= 4 ||
+    name.substr(name.size() - 4) != ".txt")
+    continue;
 
-        auto id = name.substr(0, name.size() - 4);
+auto id = name.substr(0, name.size() - 4);
 
-        if (id.empty())
-            continue;
+if (id.empty())
+    continue;
 
-        if (!std::all_of(
-            id.begin(),
-            id.end(),
-            [](unsigned char c) {
-                return std::isdigit(c) != 0;
-            }
-        )) {
-            continue;
-        }
+if (!std::all_of(
+    id.begin(),
+    id.end(),
+    [](unsigned char c) {
+        return std::isdigit(c) != 0;
+    }
+)) {
+    continue;
+}
 
-        // Extract this ZIP entry into memory
-        auto extracted = archive.extract(entry);
+// Separate persistent directories.
+auto destinationDir = targetDir;
+auto baselineDir = managedDir;
 
-        if (!extracted) {
-            log::warn("NeoLevels: Cannot extract {}", name);
-            continue;
-        }
+if (isWorld) {
+    destinationDir /= "world";
+    baselineDir /= "world";
 
-        auto bytes = std::move(extracted).unwrap();
+    if (auto err = file::createDirectoryAll(destinationDir).err()) {
+        log::error("NeoWorld: {}", err);
+        continue;
+    }
 
-        std::string packaged(
-            bytes.begin(),
-            bytes.end()
-        );
+    if (auto err = file::createDirectoryAll(baselineDir).err()) {
+        log::error("NeoWorld baseline: {}", err);
+        continue;
+    }
+}
 
-        auto destination = targetDir / name;
-        auto baseline = managedDir / name;
+auto destination = destinationDir / name;
+auto baseline = baselineDir / name;
+
 
         auto current = file::readString(destination);
         auto previous = file::readString(baseline);
