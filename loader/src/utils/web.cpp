@@ -611,7 +611,7 @@ public:
 
         // ECH is experimental in curl and not considered entirely stable, we use it by default but allow it to be disabled
         auto disableEch = Loader::get()->getLaunchFlag("disable-ech");
-        if (disableEch) {
+        if (!disableEch) {
             curl_easy_setopt(curl, CURLOPT_ECH, "true"); // use ECH if possible; proceed without when not
         }
 
