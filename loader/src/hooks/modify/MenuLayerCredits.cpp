@@ -27,7 +27,7 @@ if (!newsButton)
     return true;
 
 auto creditsSprite = CCSprite::createWithSpriteFrameName(
-    "credits.png"
+    "NP_credits01.png"
 );
 
 if (!creditsSprite) {
@@ -46,7 +46,7 @@ creditsButton->setScale(0.35f);
 
 // A la izquierda de News.
 creditsButton->setPosition(
-    newsButton->getPosition() + ccp(-45.f, 0.f)
+    newsButton->getPosition() + ccp(-60.f, 0.f)
 );
 
 newsMenu->addChild(creditsButton, 10);
