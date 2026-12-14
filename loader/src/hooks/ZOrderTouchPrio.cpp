@@ -339,6 +339,8 @@ struct ZOrderTouchDispatcher : Modify<ZOrderTouchDispatcher, CCTouchDispatcher> 
 
     $override
     void touches(CCSet* touches, CCEvent* event, unsigned int index) {
+        CCDirector::get()->noteInput();
+
         m_bLocked = true;
 
         //
@@ -444,6 +446,8 @@ struct ZOrderMouseDispatcher : Modify<ZOrderMouseDispatcher, CCMouseDispatcher> 
 
     $override
     bool dispatchRightClick(float x, float y) {
+        CCDirector::get()->noteInput();
+        
         m_bLocked = true;
 
         this->handleRightClick(x, y, CCTOUCHBEGAN);
