@@ -58,48 +58,27 @@ bool sync() {
             '/'
         );
 
-        // Accept:
-        // levels/<numeric-id>.txt
-        // world/<numeric-id>.txt
-        bool isWorld = false;
-        std::string name;
+        // Only accept levels/<numeric-id>.txt
+        constexpr char prefix[] = "levels/";
 
-        constexpr char levelsPrefix[] = "levels/";
-        constexpr char worldPrefix[] = "world/";
-
-        if (entryName.rfind(levelsPrefix, 0) == 0) {
-            name = entryName.substr(
-                sizeof(levelsPrefix) - 1
-            );
-        }
-        else if (entryName.rfind(worldPrefix, 0) == 0) {
-            name = entryName.substr(
-                sizeof(worldPrefix) - 1
-            );
-            isWorld = true;
-        }
-        else {
+        if (entryName.rfind(prefix, 0) != 0)
             continue;
-        }
+
+        auto name = entryName.substr(sizeof(prefix) - 1);
 
         // Reject nested paths
-        if (name.empty() ||
-            name.find('/') != std::string::npos) {
+        if (name.find('/') != std::string::npos)
             continue;
-        }
 
         // Only TXT files
         if (name.size() <= 4 ||
-            name.substr(name.size() - 4) != ".txt") {
+            name.substr(name.size() - 4) != ".txt")
             continue;
-        }
 
-        // Validate numeric ID
         auto id = name.substr(0, name.size() - 4);
 
-        if (id.empty()) {
+        if (id.empty())
             continue;
-        }
 
         if (!std::all_of(
             id.begin(),
@@ -115,43 +94,19 @@ bool sync() {
         auto extracted = archive.extract(entry);
 
         if (!extracted) {
-            log::warn("NeoLevels: Cannot extract {}", entryName);
+            log::warn("NeoLevels: Cannot extract {}", name);
             continue;
         }
 
         auto bytes = std::move(extracted).unwrap();
 
-        // IMPORTANT: Keep the extracted data alive as a string.
         std::string packaged(
             bytes.begin(),
             bytes.end()
         );
 
-        // Select destination directories
-        auto destinationDir = targetDir;
-        auto baselineDir = managedDir;
-
-        if (isWorld) {
-            destinationDir /= "world";
-            baselineDir /= "world";
-
-            if (auto err = file::createDirectoryAll(
-                destinationDir
-            ).err()) {
-                log::error("NeoLevels world directory: {}", err);
-                continue;
-            }
-
-            if (auto err = file::createDirectoryAll(
-                baselineDir
-            ).err()) {
-                log::error("NeoLevels world baseline: {}", err);
-                continue;
-            }
-        }
-
-        auto destination = destinationDir / name;
-        auto baseline = baselineDir / name;
+        auto destination = targetDir / name;
+        auto baseline = managedDir / name;
 
         auto current = file::readString(destination);
         auto previous = file::readString(baseline);
@@ -159,83 +114,59 @@ bool sync() {
         // New file: install it.
         if (!current) {
             if (auto err = file::writeStringSafe(
-                destination,
-                packaged
+                destination, packaged
             ).err()) {
-                log::error("NeoLevels install: {}", err);
+                log::error("NeoLevels: {}", err);
                 continue;
             }
 
             if (auto err = file::writeStringSafe(
-                baseline,
-                packaged
+                baseline, packaged
             ).err()) {
                 log::error("NeoLevels baseline: {}", err);
                 continue;
             }
 
-            log::info(
-                "NeoLevels: Installed {}",
-                entryName
-            );
-
+            log::info("NeoLevels: Installed {}", name);
             continue;
         }
 
         // Existing file without baseline:
         // It belongs to the user, so preserve it.
         if (!previous) {
-            log::debug(
-                "NeoLevels: Preserving manual {}",
-                entryName
-            );
-
+            log::debug("NeoLevels: Preserving manual {}", name);
             continue;
         }
 
-        // Read existing contents.
-        auto currentData = current.unwrap();
-        auto previousData = previous.unwrap();
-
         // Local modifications detected.
-        if (currentData != previousData) {
-            log::debug(
-                "NeoLevels: Preserving edited {}",
-                entryName
-            );
-
+        if (current.unwrap() != previous.unwrap()) {
+            log::debug("NeoLevels: Preserving edited {}", name);
             continue;
         }
 
         // Update an unchanged managed file.
-        if (currentData != packaged) {
+        if (current.unwrap() != packaged) {
             if (auto err = file::writeStringSafe(
-                destination,
-                packaged
+                destination, packaged
             ).err()) {
                 log::error("NeoLevels update: {}", err);
                 continue;
             }
 
             if (auto err = file::writeStringSafe(
-                baseline,
-                packaged
+                baseline, packaged
             ).err()) {
                 log::error("NeoLevels baseline update: {}", err);
                 continue;
             }
 
-            log::info(
-                "NeoLevels: Updated {}",
-                entryName
-            );
+            log::info("NeoLevels: Updated {}", name);
         }
     }
 
     completed = true;
 
     log::info("NeoLevels: Synchronization completed");
-
     return true;
 }
 
