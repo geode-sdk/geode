@@ -33,7 +33,7 @@ class $modify(NeoMenuLayer, MenuLayer) {
 
         // Cargar credits.png desde los recursos de Geode.
         auto creditsPath =
-            Mod::get()->getResourcesDir() / "credits.png";
+            Mod::get()->getResourcesDir() / "geode.loader/credits.png";
 
         auto pathString = creditsPath.string();
 
