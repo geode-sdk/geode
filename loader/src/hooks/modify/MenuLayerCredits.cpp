@@ -12,62 +12,44 @@ class $modify(NeoMenuLayer, MenuLayer) {
             return false;
 
         // Obtener el menú de noticias.
-        auto newsMenu = typeinfo_cast<CCMenu*>(
-            this->getChildByID("news-menu")
-        );
+auto newsMenu = typeinfo_cast<CCMenu*>(
+    this->getChildByID("news-menu")
+);
 
-        if (!newsMenu)
-            return true;
+if (!newsMenu)
+    return true;
 
-        // Obtener el botón News original.
-        auto newsButton = typeinfo_cast<CCMenuItemSpriteExtra*>(
-            newsMenu->getChildByID("news-button")
-        );
+auto newsButton = typeinfo_cast<CCMenuItemSpriteExtra*>(
+    newsMenu->getChildByID("news-button")
+);
 
-        if (!newsButton)
-            return true;
+if (!newsButton)
+    return true;
 
-        // Evitar duplicados.
-        if (newsMenu->getChildByID("neo-credits-button"))
-            return true;
+auto creditsSprite = CCSprite::createWithSpriteFrameName(
+    "credits.png"
+);
 
-        // Cargar credits.png desde los recursos de Geode.
-        auto creditsPath =
-            Mod::get()->getResourcesDir() / "geode.loader/credits.png";
+if (!creditsSprite) {
+    log::warn("NeoCredits: credits.png not found in sprite frames");
+    return true;
+}
 
-        auto pathString = creditsPath.string();
+auto creditsButton = CCMenuItemSpriteExtra::create(
+    creditsSprite,
+    this,
+    menu_selector(NeoMenuLayer::onNeoCredits)
+);
 
-        auto creditsSprite = CCSprite::create(
-            pathString.c_str()
-        );
+creditsButton->setID("neo-credits-button");
+creditsButton->setScale(0.35f);
 
-        if (!creditsSprite) {
-            log::warn("NeoCredits: Cannot load credits.png");
-            return true;
-        }
+// A la izquierda de News.
+creditsButton->setPosition(
+    newsButton->getPosition() + ccp(-45.f, 0.f)
+);
 
-        // Ajustar el tamaño del botón.
-        creditsSprite->setScale(0.10f);
-
-        // Crear botón.
-        auto creditsButton = CCMenuItemSpriteExtra::create(
-            creditsSprite,
-            this,
-            menu_selector(NeoMenuLayer::onNeoCredits)
-        );
-
-        if (!creditsButton)
-            return true;
-
-        creditsButton->setID("neo-credits-button");
-
-        // Colocar a la izquierda del botón News.
-        creditsButton->setPosition(
-            newsButton->getPosition() + ccp(-45.f, 0.f)
-        );
-
-        // Añadir al mismo menú de noticias.
-        newsMenu->addChild(creditsButton, 10);
+newsMenu->addChild(creditsButton, 10);
 
         return true;
     }
