@@ -17,12 +17,6 @@
         "source": "https://github.com/omax64mxg4ming/geodeLoader"
     },
 		"early-load": true,
-      "dependencies": {
-		"geode.node-ids": {
-		 "version": ">=v1.24.0",
-	     "required": true
-       }
-	},
     "resources": {
         "fonts": {
             "mdFont": {
@@ -223,7 +217,7 @@
         },
 		"icon-bypass": {
             "name": "Icon Bypass",
-            "description": "Desbloquea los iconos y colores.",
+            "description": "Unlock icons, colors, and glows",
             "type": "bool",
             "default": true
 		},
