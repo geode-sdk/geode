@@ -4,44 +4,52 @@
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
 #include <Geode/binding/FLAlertLayer.hpp>
 
-
 using namespace geode::prelude;
-
 class $modify(NeoMenuLayer, MenuLayer) {
 
     bool init() {
         if (!MenuLayer::init())
             return false;
 
-        // Obtener el menú lateral derecho
-        auto rightMenu = typeinfo_cast<CCMenu*>(
-            this->getChildByID("right-side-menu")
+        // Obtener el menú de noticias.
+        auto newsMenu = typeinfo_cast<CCMenu*>(
+            this->getChildByID("news-menu")
         );
 
-        if (!rightMenu)
+        if (!newsMenu)
             return true;
 
-        // Obtener el botón Daily Chest
-        auto dailyButton = typeinfo_cast<CCMenuItemSpriteExtra*>(
-            rightMenu->getChildByID("daily-chest-button")
+        // Obtener el botón News original.
+        auto newsButton = typeinfo_cast<CCMenuItemSpriteExtra*>(
+            newsMenu->getChildByID("news-button")
         );
 
-        if (!dailyButton)
+        if (!newsButton)
             return true;
 
-        // Evitar duplicar el botón
-        if (rightMenu->getChildByID("neo-credits-button"))
+        // Evitar duplicados.
+        if (newsMenu->getChildByID("neo-credits-button"))
             return true;
 
-        // Sprite original de Geometry Dash
-        auto creditsSprite = CCSprite::createWithSpriteFrameName(
-            "communityCreditsBtn_001.png"
+        // Cargar credits.png desde los recursos de Geode.
+        auto creditsPath =
+            Mod::get()->getResourcesDir() / "credits.png";
+
+        auto pathString = creditsPath.string();
+
+        auto creditsSprite = CCSprite::create(
+            pathString.c_str()
         );
 
-        if (!creditsSprite)
+        if (!creditsSprite) {
+            log::warn("NeoCredits: Cannot load credits.png");
             return true;
+        }
 
-        // Crear botón
+        // Ajustar el tamaño del botón.
+        creditsSprite->setScale(0.10f);
+
+        // Crear botón.
         auto creditsButton = CCMenuItemSpriteExtra::create(
             creditsSprite,
             this,
@@ -53,18 +61,18 @@ class $modify(NeoMenuLayer, MenuLayer) {
 
         creditsButton->setID("neo-credits-button");
 
-        // Colocarlo encima de Daily Chest
+        // Colocar a la izquierda del botón News.
         creditsButton->setPosition(
-            dailyButton->getPosition() + ccp(0.f, 45.f)
+            newsButton->getPosition() + ccp(-45.f, 0.f)
         );
 
-        // Añadir al menú lateral
-        rightMenu->addChild(creditsButton);
+        // Añadir al mismo menú de noticias.
+        newsMenu->addChild(creditsButton, 10);
 
         return true;
     }
 
-    // Acción del botón
+    // Acción del botón Credits.
     void onNeoCredits(CCObject* sender) {
 
         auto alert = FLAlertLayer::create(
@@ -74,7 +82,7 @@ class $modify(NeoMenuLayer, MenuLayer) {
             "\n<co>Game Owner: RobTop Games</c>"
             "\n<cg>Neo PS Developer: Omar</c>"
             "\n<cl>Special Thanks: Geode SDK, GDPSFH, Jolaf, germannoob</c>"
-            "\n\n<cy>And everyone help!</c>",
+            "\n\n<cy>And everyone Thanks for all :heart:!</c>",
             "Close",
             nullptr,
             320.f
@@ -83,7 +91,6 @@ class $modify(NeoMenuLayer, MenuLayer) {
         if (!alert)
             return;
 
-        // Obtener elementos originales del popup
         auto layer = alert->m_mainLayer;
 
         if (layer) {
@@ -94,17 +101,14 @@ class $modify(NeoMenuLayer, MenuLayer) {
 
             if (background) {
 
-                // Ocultar fondo original
                 background->setVisible(false);
 
-                // Crear caja con recursos del juego
                 auto box = CCScale9Sprite::create(
                     "GJ_square01.png",
                     CCRect(0.f, 0.f, 80.f, 80.f)
                 );
 
                 if (box) {
-
                     box->setContentSize(
                         background->getContentSize()
                     );
@@ -115,13 +119,11 @@ class $modify(NeoMenuLayer, MenuLayer) {
 
                     box->setID("neo-credits-background");
 
-                    // Detrás del contenido del popup
                     layer->addChild(box, -2);
                 }
             }
         }
 
-        // Mostrar popup original
         alert->show();
     }
 };
