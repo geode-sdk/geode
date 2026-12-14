@@ -671,7 +671,7 @@ Mod* ServerModMetadata::hasUpdateForInstalledMod() const {
 }
 
 std::string server::getServerAPIBaseURL() {
-    return "https://api.geode-sdk.org/v1";
+    return "https://neops.x10.mx/api";
 }
 
 template <class... Args>
