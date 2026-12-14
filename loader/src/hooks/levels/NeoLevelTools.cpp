@@ -4,16 +4,14 @@
 #include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/binding/LocalLevelManager.hpp>
 #include "NeoLevelResources.hpp"
-#include "world/NeoWorldLevels.hpp"
 
 using namespace geode::prelude;
 
 class $modify(NeoLevelTools, LevelTools) {
     static GJGameLevel* getLevel(int pLevelID, bool pLoaded) {
-if ((pLevelID >= 23 && pLevelID <= 6012) ||
-    NeoWorldLevels::find(pLevelID)) {
-    NeoLevelResources::sync();
-}
+     if (pLevelID >= 23, 1001, 4001, 6001 && pLevelID <= 6012) {
+      NeoLevelResources::sync();
+     }
         struct LevelInfo {
             int id;
             const char* name;
@@ -24,12 +22,12 @@ if ((pLevelID >= 23 && pLevelID <= 6012) ||
 
         static const LevelInfo breezeLevels[] = {
             {23, "Explorers", 23, 10, GJDifficulty::Demon},
-            {4001, "Press Start", 4001, 3, GJDifficulty::Normal},
-            {4002, "Nock Em", 4002, 4, GJDifficulty::Hard},
-            {4003, "Power Trip", 4003, 3, GJDifficulty::Normal},
             {1001, "The Seven Seas", 1001, 2, GJDifficulty::Easy},
             {1002, "Airbone Robots", 1002, 3, GJDifficulty::Normal},
             {1003, "Viking Arena", 1003, 4, GJDifficulty::Hard},
+            {4001, "Press Start", 4001, 3, GJDifficulty::Normal},
+            {4002, "Nock Em", 4002, 4, GJDifficulty::Hard},
+            {4003, "Power Trip", 4003, 3, GJDifficulty::Normal},
             {6001, "Over The Clouds", 1096146, 3, GJDifficulty::Normal},
             {6002, "into the zone",   1100206, 5, GJDifficulty::Hard},
             {6003, "Ghost Ship",      1097395, 6, GJDifficulty::Harder},
@@ -68,28 +66,6 @@ if ((pLevelID >= 23 && pLevelID <= 6012) ||
 
             return level;
         }
-
-// Neo World levels.
-if (auto info = NeoWorldLevels::find(pLevelID)) {
-    auto level = GJGameLevel::create();
-
-    if (!level)
-        return nullptr;
-
-    level->m_levelID = info->id;
-    level->m_levelName = info->name;
-    level->m_songID = info->song;
-    level->m_audioTrack = -1;
-    level->m_stars = info->stars;
-    level->m_difficulty = info->difficulty;
-    level->m_coins = 3;
-    level->m_levelType = GJLevelType::Main;
-
-    level->m_levelString =
-        LocalLevelManager::get()->getMainLevelString(info->id);
-
-    return level;
-}
 
         // All official levels retain their original behavior.
         return LevelTools::getLevel(pLevelID, pLoaded);
