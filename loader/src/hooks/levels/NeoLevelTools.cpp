@@ -9,7 +9,12 @@ using namespace geode::prelude;
 
 class $modify(NeoLevelTools, LevelTools) {
     static GJGameLevel* getLevel(int pLevelID, bool pLoaded) {
-     if (pLevelID >= 23, 1001, 4001, 6001 && pLevelID <= 6012) {
+if (
+    pLevelID == 23 ||
+    pLevelID == 1001 ||
+    pLevelID == 4001 ||
+    (pLevelID >= 6001 && pLevelID <= 6012)
+)  {
       NeoLevelResources::sync();
      }
         struct LevelInfo {
