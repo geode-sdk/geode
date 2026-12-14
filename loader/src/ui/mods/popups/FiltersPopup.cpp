@@ -80,6 +80,7 @@ bool FiltersPopup::init(ModListSource* src) {
         optionsContainer->addChildAtPosition(optionsBG, Anchor::Center);
 
         auto optionsMenu = CCNode::create();
+        optionsMenu->setAnchorPoint({ 0.5f, 0.5f });
         optionsMenu->setContentSize(optionsContainer->getContentSize() - CCSize{10.0f, 10.0f});
         optionsMenu->setLayout(
             RowLayout::create()
