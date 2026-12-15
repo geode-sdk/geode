@@ -351,9 +351,9 @@
     },
     "audio-fix": {
       "type": "bool",
-      "name": "Enables NCS Fix",
-      "description": "Enables replacing Newgrounds download URLs with Private Server URLs.",
-      "default": true
+      "name": "Disables NCS Fix",
+      "description": "Disables replacing Newgrounds download URLs with Private Server URLs.",
+      "default": false
     }
 		}
     },
