@@ -341,7 +341,7 @@
 				"android": 5,
 				"ios": 5
 			},
-"Server-title": {
+"server-title": {
             "type": "title",
             "name": "ServerAPI Options"
         },
