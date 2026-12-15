@@ -197,7 +197,7 @@
         "curl-custom-dns3": {
             "type": "string",
             "name": "Custom Web DNS Server(s)",
-            "description": "Manually specify DNS server IPs that Geode and mods will use to make web requests (separate each IP by a comma). This will override what you have set for Web DNS Server.",
+            "description": "Manually specify DNS server IPs that Geode and mods will use to make web requests (separate each IP by a comma). This will override what you have set for Web DNS Server. / not https:// ",
             "filter": "abcdefghijklmnopqrstuvwxyz0123456789.,[]:",
             "default": "",
             "requires-restart": true
@@ -317,12 +317,10 @@
             "type": "bool",
             "default": false
         },
-
 "blur-title": {
             "type": "title",
             "name": "BlurAPI Options"
         },
-		
 	"enabled": {
 			"type": "bool",
 			"name": "Enabled",
@@ -341,23 +339,8 @@
 				"android": 5,
 				"ios": 5
 			},
-"server-title": {
-            "type": "title",
-            "name": "ServerAPI Options"
-        },
-	  "open-debug": {
-      "type": "custom:popup-setting",
-      "name": "Open Debug Menu"
     },
-    "audio-fix": {
-      "type": "bool",
-      "name": "Disables NCS Fix",
-      "description": "Disables replacing Newgrounds download URLs with Private Server URLs.",
-      "default": false
-    }
-		}
-    },
-    "issues": {
+	    "issues": {
         "info": "Post your issues on the <cp>Geode Github Repository</c>. <cy>Please follow the standard issue format</c>.",
         "url": "https://github.com/omax64mxg4ming/geodeLoader/issues/new"
     }
