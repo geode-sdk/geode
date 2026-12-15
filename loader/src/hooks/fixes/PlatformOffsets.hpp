@@ -1,16 +1,11 @@
 #include <cstdint>
 #include <Geode/platform/platform.hpp>
 
-struct GJMoreGamesLayer;
-
-// TODO UPDATE FOR 2.208 oh fuck me
+// TODO UPDATE FOR 2.2091
 // Base URL: https://www.boomlings.com/database/getGJLevelLists.php
 // Secondary URL: aHR0cDovL3d3dy5ib29tbGluZ3MuY29tL2RhdGFiYXNlL2dldEdKTGV2ZWxzMjEucGhw
 #ifdef GEODE_IS_ANDROID
     constexpr bool IS_SUPPORTED_PLATFORM = true;
-    inline bool evaluateAmazon() {
-        return !((GJMoreGamesLayer *volatile)nullptr)->getMoreGamesList()->count();
-    }
     #ifdef GEODE_IS_ANDROID64
         constexpr std::uintptr_t BASE_URL_OFFSET_AMAZON      = 0xea27f8; // These amazon ones are the ones from prev. commits; may be inaccurate
         constexpr std::uintptr_t BASE_URL_OFFSET             = 0xecce60;
@@ -23,7 +18,7 @@ struct GJMoreGamesLayer;
         constexpr std::uintptr_t SECONDARY_URL_OFFSET        = 0x96afcb;
     #endif
 #else
-    inline bool evaluateAmazon() { return false; }
+
 #endif
 #ifdef GEODE_IS_WINDOWS
     constexpr bool IS_SUPPORTED_PLATFORM = true;
