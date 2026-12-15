@@ -4,6 +4,7 @@
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
 #include <Geode/binding/FLAlertLayer.hpp>
 #include <Geode/binding/ButtonSprite.hpp>
+#include <Geode/ui/BasedButtonSprite.hpp>
 #include <Geode/Bindings.hpp>
 
 using namespace geode::prelude;
@@ -28,9 +29,7 @@ auto newsButton = typeinfo_cast<CCMenuItemSpriteExtra*>(
 if (!newsButton)
     return true;
 
-auto creditsSprite = CCSprite::createWithSpriteFrameName(
-    "GJ_credits001.png"
-);
+auto creditsSprite = CCSprite::createWithSpriteFrameName("GJ_credits001.png");
 
 if (!creditsSprite) {
     log::warn("NeoCredits: credits.png not found in sprite frames");
