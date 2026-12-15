@@ -29,7 +29,7 @@ auto newsButton = typeinfo_cast<CCMenuItemSpriteExtra*>(
 if (!newsButton)
     return true;
 
-auto creditsSprite = CCSprite::createWithSpriteFrameName("GJ_credits001.png");
+auto creditsSprite = CCSprite::createWithSpriteFrameName("NP_credits.png");
 
 if (!creditsSprite) {
     log::warn("NeoCredits: credits.png not found in sprite frames");
