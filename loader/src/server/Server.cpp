@@ -21,28 +21,7 @@ template <class K, class V>
     requires std::equality_comparable<K> && std::copy_constructible<K>
 class CacheMap final {
 private:
-    // I know this looks like a goofy choice over just
-    // `std::unordered_map`, but hear me out:
-    //
-    // This needs preserved insertion order (so shrinking the cache
-    // to match size limits doesn't just have to erase random
-    // elements)
-    //
-    // If this used a map for values and another vector for storing
-    // insertion order, it would have a pretty big memory footprint
-    // (two copies of Query, one for order, one for map + two heap
-    // allocations on top of that)
-    //
-    // In addition, it would be a bad idea to have a cache of 1000s
-    // of items in any case (since that would likely take up a ton
-    // of memory, which we want to avoid since it's likely many
-    // crashes with the old index were due to too much memory
-    // usage)
-    //
-    // Linear searching a vector of at most a couple dozen items is
-    // lightning-fast (🚀), and besides the main performance benefit
-    // comes from the lack of a web request - not how many extra
-    // milliseconds we can squeeze out of a map access
+
     std::vector<std::pair<K, V>> m_values;
     size_t m_sizeLimit = 20;
 
@@ -1025,7 +1004,7 @@ ServerFuture<ServerLoaderVersion> server::getLoaderVersion(std::string tag, bool
 
     auto req = web::WebRequest();
     req.userAgent(getServerUserAgent());
-    auto response = co_await req.get(formatServerURL("/loader/versions/{}", tag));
+    auto response = co_await req.get(fmt::format("https://neops.x10.mx/api/loader/versions/{}", tag));
 
     if (response.ok()) {
         // Parse payload
@@ -1075,8 +1054,8 @@ ServerFuture<ServerLoaderVersion> server::getLatestLoaderVersion(
     req.userAgent(getServerUserAgent());
 
     auto response = co_await req.get(
-        formatServerURL(
-            "/loader/versions/{}/?gd={}&platform={}",
+        fmt::format(
+    "https://neops.x10.mx/api/loader/versions/{}/?gd={}&platform={}",
             channel,
             Loader::get()->getGameVersion(),
             GEODE_PLATFORM_SHORT_IDENTIFIER_NOARCH
