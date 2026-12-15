@@ -340,7 +340,21 @@
 				"mac": 5,
 				"android": 5,
 				"ios": 5
-			}
+			},
+"Server-title": {
+            "type": "title",
+            "name": "ServerAPI Options"
+        },
+	  "open-debug": {
+      "type": "custom:popup-setting",
+      "name": "Open Debug Menu"
+    },
+    "audio-fix": {
+      "type": "bool",
+      "name": "Enables NCS Fix",
+      "description": "Enables replacing Newgrounds download URLs with Private Server URLs.",
+      "default": true
+    }
 		}
     },
     "issues": {
