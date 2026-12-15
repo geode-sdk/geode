@@ -4,6 +4,7 @@
 
 #include <server/Server.hpp>
 #include <ui/mods/sources/ModSource.hpp>
+#include <ui/mods/popups/ModPopup.hpp>
 
 using namespace geode::prelude;
 
