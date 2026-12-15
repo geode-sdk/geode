@@ -29,7 +29,7 @@ if (!newsButton)
     return true;
 
 auto creditsSprite = CCSprite::createWithSpriteFrameName(
-    "NP_credits01.png"
+    "GJ_credits001.png"
 );
 
 if (!creditsSprite) {
