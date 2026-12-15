@@ -34,70 +34,29 @@ bool createDirectories(const std::string& path) {
     return access(path.c_str(), W_OK) == 0;
 }
 
-asp::fs::Path getInternalDir() {
+asp::fs::Path getExternalDir() {
     std::string path =
-        "/data/data/omarstudios.neo_launcher/files/";
-
-    // Intentar obtener la ruta privada desde Java
-    JniMethodInfo t;
-
-    if (JniHelper::getStaticMethodInfo(
-        t,
-        "com/geode/launcher/utils/GeodeUtils",
-        "getInternalDirectory",
-        "()Ljava/lang/String;"
-    )) {
-        jstring str = reinterpret_cast<jstring>(
-            t.env->CallStaticObjectMethod(t.classID, t.methodID)
-        );
-
-        if (!t.env->ExceptionCheck() && str != nullptr) {
-            path = JniHelper::jstring2string(str);
-            t.env->DeleteLocalRef(str);
-        } else {
-            t.env->ExceptionClear();
-        }
-
-        t.env->DeleteLocalRef(t.classID);
-    } else {
-        auto vm = JniHelper::getJavaVM();
-        JNIEnv* env = nullptr;
-
-        if (vm->GetEnv(
-            reinterpret_cast<void**>(&env),
-            JNI_VERSION_1_6
-        ) == JNI_OK) {
-            env->ExceptionClear();
-        }
-    }
-
-    // Comprobar almacenamiento privado
-    if (createDirectories(path)) {
-        return asp::fs::Path(path);
-    }
-
-    log::warn("Internal directory unavailable. Trying external storage.");
-
-    // Ruta alternativa
-    std::string fallbackPath =
         "/storage/emulated/0/Android/media/"
         "omarstudios.neo_launcher/";
 
-    if (createDirectories(fallbackPath)) {
-        log::info("Using external directory: {}", fallbackPath);
-        return asp::fs::Path(fallbackPath);
+    if (createDirectories(path)) {
+        log::info("Using external storage: {}", path);
+        return asp::fs::Path(path);
     }
 
-    log::error("Unable to access internal or external storage.");
+    log::error(
+        "External storage unavailable: {}",
+        path
+    );
 
-    return asp::fs::Path("43");
+    return asp::fs::Path("");
 }
 
 std::string Loader::Impl::getGameVersion() {
     constexpr std::string_view TARGET_GD_VERSION = "2.2091";
 
     if (m_gdVersion.empty()) {
-        auto versionFile = getInternalDir() / "game_version.txt";
+        auto versionFile = getExternalDir() / "game_version.txt";
 
         auto writeResult = asp::fs::write(
             versionFile,
