@@ -106,8 +106,9 @@ void MusicVisualizerLayer::update(float dt) {
 
     auto engine = FMODAudioEngine::sharedEngine();
 
-    if (!engine)
-        return;
+if (engine) {
+    engine->enableMetering();
+}
 
     float audio = engine->getMeteringValue();
 
