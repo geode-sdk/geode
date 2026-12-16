@@ -2,7 +2,6 @@
 #include <Geode/modify/MenuLayer.hpp>
 
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
-#include <Geode/binding/CCMenuItemSprite.hpp>
 #include <Geode/binding/CCMenuItem.hpp>
 #include <Geode/binding/FLAlertLayer.hpp>
 #include <Geode/binding/ButtonSprite.hpp>
