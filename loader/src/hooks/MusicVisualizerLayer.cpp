@@ -1,4 +1,5 @@
 #include "MusicVisualizerLayer.hpp"
+#include <Geode/Bindings.hpp>
 
 #include <algorithm>
 #include <cmath>
