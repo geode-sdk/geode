@@ -1,5 +1,6 @@
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/Bindings.hpp>
+#include <Geode/Geode.hpp>
 
 // Core :
 #include "MusicVisualizerLayer.hpp"
