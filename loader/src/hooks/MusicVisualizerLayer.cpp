@@ -106,10 +106,16 @@ void MusicVisualizerLayer::update(float dt) {
 
     auto engine = FMODAudioEngine::sharedEngine();
 
-if (engine) {
-    engine->enableMetering();
-}
+    if (!engine)
+        return;
 
+    // Enable metering only once.
+    if (!m_meteringEnabled) {
+        engine->enableMetering();
+        m_meteringEnabled = true;
+    }
+
+    // Get current audio amplitude.
     float audio = engine->getMeteringValue();
 
     audio = std::clamp(audio, 0.f, 1.f);
