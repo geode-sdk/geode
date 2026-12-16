@@ -3,9 +3,7 @@
 
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
 #include <Geode/binding/FLAlertLayer.hpp>
-#include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
-#include <Geode/binding/CCSprite.hpp>
 #include <Geode/Bindings.hpp>
 
 using namespace geode::prelude;
