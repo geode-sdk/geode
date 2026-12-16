@@ -29,7 +29,7 @@ protected:
 
 public:
     static MusicVisualizerLayer* create();
-
+    bool m_meteringEnabled = false;
     bool init() override;
     void update(float dt) override;
 };
