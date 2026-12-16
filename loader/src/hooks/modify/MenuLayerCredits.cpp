@@ -29,7 +29,7 @@ if (!newsButton)
     return true;
 
 auto creditsSprite = CCSprite::createWithSpriteFrameName
-("NP_credits.png"_spr);
+("credits.png"_spr);
 
 if (!creditsSprite) {
     log::warn("NeoCredits: credits.png not found in sprite frames");
