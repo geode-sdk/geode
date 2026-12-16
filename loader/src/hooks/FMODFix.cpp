@@ -25,28 +25,3 @@ struct FMODChannelControlFix : Modify<FMODChannelControlFix, FMOD::ChannelContro
         return FMOD::ChannelControl::setVolume(volume);
     }
 };
-
-/*
-// this hook requires a tuliphook update
-// (setEffectsVolume is too small to hook, so it overwrites the stopAllMusic call below it)
-
-#include <Geode/modify/FMODAudioEngine.hpp>
-
-struct AndroidFMODFix : Modify<AndroidFMODFix, FMODAudioEngine> {
-    void setEffectsVolume(float volume) {
-        if (this->m_system == nullptr) [[unlikely]] {
-            return;
-        }
-
-        FMODAudioEngine::setEffectsVolume(volume);
-    }
-
-    void setBackgroundMusicVolume(float volume) {
-        if (this->m_system == nullptr) [[unlikely]] {
-            return;
-        }
-
-        FMODAudioEngine::setBackgroundMusicVolume(volume);
-    }
-};
-*/
