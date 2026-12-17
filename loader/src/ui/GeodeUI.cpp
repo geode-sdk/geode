@@ -213,8 +213,8 @@ void geode::openSettingsPopup(Mod* mod) {
 }
 Popup* geode::openSettingsPopup(Mod* mod, bool disableGeodeTheme) {
     if (mod->hasSettings()) {
-        auto popup = ModSettingsPopup::create(mod, disableGeodeTheme);
-        popup->show();
+        Popup* popup;
+        ModSettingsUIEvent(mod).send(popup, mod, disableGeodeTheme);
         return popup;
     }
     return nullptr;
@@ -390,4 +390,11 @@ CCNode* geode::createModLogo(asp::fs::PathView geodePackage) {
 
 CCNode* geode::createServerModLogo(std::string id) {
     return ModLogoSprite::create(ModLogoSrc(std::move(id)));
+}
+
+$on_mod(Loaded) {
+    ModSettingsUIEvent().listen([](Popup*& popup, Mod* mod, bool disableGeodeTheme) {
+        popup = ModSettingsPopup::create(mod, disableGeodeTheme);
+        popup->show();
+    }).leak();
 }
