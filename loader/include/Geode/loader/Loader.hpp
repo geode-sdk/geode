@@ -133,6 +133,15 @@ namespace geode {
         std::string getGameVersion();
 
         /**
+         * Returns whether changes that require a restart have been made. This
+         * usually occurs when enabling, disabling, downloading, updating, or
+         * uninstalling mods. Changing mod settings that are marked
+         * `requires-restart` will also trigger this.
+         * @return Whether a restart is required.
+         */
+        bool isRestartRequired() const;
+
+        /**
          * Returns whether the loader does not use dynamic patching or hooking.
          * You should use GEODE_MOD_STATIC_PATCH macro instead of Mod::patch and
          * GEODE_MOD_STATIC_HOOK macro instead of Mod::hook if that is the case.
