@@ -38,7 +38,10 @@ protected:
 
         m_noneText = std::move(noneText);
 
-        m_textarea = MDTextArea::create("", size);
+        MDConfig config;
+        config.setRemoteImages(true);
+
+        m_textarea = MDTextArea::create("", size, std::move(config));
         m_textarea->setID("textarea");
         this->addChildAtPosition(m_textarea, Anchor::Center);
 
