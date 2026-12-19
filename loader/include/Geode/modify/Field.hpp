@@ -101,7 +101,8 @@ namespace geode::modifier {
             auto offsetField = container->getField(index);
             if (!offsetField) {
                 offsetField = container->setField(
-                    index, sizeof(typename Parent::Fields), &FieldIntermediate::fieldDestructor
+                    index, sizeof(typename Parent::Fields), 
+                    Function<void(void*)>(std::in_place_type<void(*)(void*)>, &FieldIntermediate::fieldDestructor)
                 );
 
                 FieldIntermediate::fieldConstructor(offsetField);
