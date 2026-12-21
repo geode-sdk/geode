@@ -4,6 +4,7 @@
 #include <Geode/binding/TableView.hpp>
 #include <Geode/binding/UILayer.hpp>
 #include <Geode/mapping/CCLayer.hpp>
+#include <Geode/binding/ScrollableContentLayer.hpp>
 #include <Geode/modify/CCMouseDispatcher.hpp>
 #include <Geode/modify/CCTouchDispatcher.hpp>
 #include <Geode/modify/EditorUI.hpp>
