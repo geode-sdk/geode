@@ -2,7 +2,7 @@
 
 ## v6.2.0
  * Add `geode::utils::string::isUtf8` (4314efd)
- * Add `geode::utils::cocos::fullPathForFilename` (safe replacement for `CCFileUtils::fullPathForFilename`)
+ * Add `geode::utils::cocos::fullPathForFilename` (safe replacement for `CCFileUtils::fullPathForFilename`) (c7263c6)
  * Add exported `Loader::isRestartRequired` (#2516)
  * Add warning popup when Geode is forcefully loaded on unsupported GD on Android (d7a6f26)
  * Fix vanilla keybinds on iOS (#2479, 8053d5d, #2509)
