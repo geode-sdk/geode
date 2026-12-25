@@ -1,5 +1,33 @@
 # Geode Changelog
 
+## v6.2.0
+ * Add `geode::utils::string::isUtf8` (4314efd)
+ * Add `geode::utils::cocos::fullPathForFilename` (safe replacement for `CCFileUtils::fullPathForFilename`)
+ * Add exported `Loader::isRestartRequired` (#2516)
+ * Add warning popup when Geode is forcefully loaded on unsupported GD on Android (d7a6f26)
+ * Fix vanilla keybinds on iOS (#2479, 8053d5d, #2509)
+ * Fix vanilla editor working time not being counted properly (aa052c0)
+ * Fix android32 stack traces (834a4c8)
+ * Fix label creation on non-ASCII paths (bd6d745)
+ * Fix PopupManager allowing multiple popups at once (22c4afa)
+ * Fix width argument being ignored in `PopupManager::quickPopup` (0a82c6c, 6fd1293)
+ * Fix issues with installing mods and incompatibilities (#2468)
+ * Fix protected `CCKeyboardDispatcher` members not being accessible through modify classes (#2496)
+ * Fix positioning for buttons in filter menu (3359639)
+ * Fix ECH never being enabled in web requests (9189d40)
+ * Fix C++ imports coming from GD and not `libc++_shared` (#2492)
+   * This fixes ifstream crashes on Android if mods are built against 6.2.0 or newer
+ * Fix drag scrolling in NewsPopup and similar layers (3f37bdf)
+ * Fix CCTextInputNode crashing if it lasts longer than m_delegate (#2200, 3ec5843)
+ * Remove checks for traditional DLL mods (7cf566f)
+ * Use `crashy` for crashlogs (#2493)
+ * Limit label size even when negative (b2dc973)
+ * Migrate `MenuLayer` popups to `PopupManager` (7b465ff)
+ * Show paid mod popup after paid content info acknowledgement (#2459)
+ * Disable Docker build summaries (3175e29)
+ * Clean up unnecessary namespaces (3fd9a14)
+ * Update TulipHook (600fd15)
+
 ## v6.1.0
  * Add `ButtonBackgroundSprite` (#2341)
  * Add templated `CCNode::getLayoutOptions<T>` (#2444)
