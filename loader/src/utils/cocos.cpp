@@ -6,7 +6,6 @@
 #include <Geode/cocos/touch_dispatcher/CCTouchHandler.h>
 #include <Geode/modify/LoadingLayer.hpp>
 #include <Geode/utils/cocos.hpp>
-#include <Geode/binding/CCTextInputNode.hpp>
 #include <Geode/binding/GameManager.hpp>
 #include <matjson.hpp>
 
@@ -305,11 +304,6 @@ void WeakRefPool::check(CCObject* obj) {
 void WeakRefPool::forget(CCObject* obj) {
     if (!obj || !m_pool.contains(obj)) {
         return;
-    }
-
-    // set delegates to null because those aren't retained!
-    if (auto input = typeinfo_cast<CCTextInputNode*>(obj)) {
-        input->m_delegate = nullptr;
     }
 
     obj->release();

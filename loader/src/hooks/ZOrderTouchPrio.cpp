@@ -4,6 +4,7 @@
 #include <Geode/binding/TableView.hpp>
 #include <Geode/binding/UILayer.hpp>
 #include <Geode/mapping/CCLayer.hpp>
+#include <Geode/binding/ScrollableContentLayer.hpp>
 #include <Geode/modify/CCMouseDispatcher.hpp>
 #include <Geode/modify/CCTouchDispatcher.hpp>
 #include <Geode/modify/EditorUI.hpp>
@@ -89,6 +90,29 @@ namespace {
             return false;
         }
 
+        bool hasScrollableBelow(CCNode* ancestor) const {
+            for (auto node : path) {
+                if (node == ancestor) break;
+                if (typeinfo_cast<ScrollableContentLayer*>(node)) return true;
+            }
+            return false;
+        }
+
+        bool stealsFrom(ParentPath const& descendant) const {
+            if (this->steals()) return true;
+
+            // since ScrollableContentLayer is kind of a special snowflake
+            // and touches are forwarded to it by the actual popup below it
+            // we need to account for that and allow it to steal touches
+            // this fixes scrolling in NewsPopup for example
+            if constexpr (std::is_same_v<Handler, CCTargetedTouchHandler>) {
+                if (auto leaf = this->leaf()) {
+                    return descendant.hasScrollableBelow(leaf);
+                }
+            }
+            return false;
+        }
+
         bool hasValidRoot() {
             if (this->hasInvalidRoot) return false;
 
@@ -160,14 +184,14 @@ namespace {
                     // if there are nested stealers we dont handle that right now,
                     // and im sure rob doesn't either, but if it ever happens
                     // shoot me a message
-                    return this->steals();
+                    return this->stealsFrom(other);
                 }
                 else if (!otherParent && thisParent) {
                     // this is deeper in compared to other, this should come first
                     // they are the parent, we are the child
                     // if other doesnt steal touches we can allow it to come before us though
                     // they steal: false, they are first
-                    return !other.steals();
+                    return !other.stealsFrom(*this);
                 }
                 else if (thisParent != otherParent) {
                     // otherwise we dont care anyway

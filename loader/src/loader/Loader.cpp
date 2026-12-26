@@ -103,6 +103,10 @@ bool Loader::getLaunchFlag(std::string_view name) const {
     return m_impl->getLaunchFlag(name);
 }
 
+bool Loader::isRestartRequired() const {
+    return m_impl->isRestartRequired();
+}
+
 bool Loader::isPatchless() const {
     return m_impl->isPatchless();
 }
