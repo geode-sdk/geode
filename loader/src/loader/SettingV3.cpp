@@ -969,6 +969,7 @@ class StringSettingV3::Impl final {
 public:
     std::optional<std::string> match;
     std::optional<std::string> filter;
+    std::optional<std::string> mismatchMessage;
     std::optional<std::vector<std::string>> oneOf;
 };
 
@@ -982,6 +983,7 @@ Result<std::shared_ptr<StringSettingV3>> StringSettingV3::parse(std::string key,
 
     root.has("match").into(ret->m_impl->match);
     root.has("filter").into(ret->m_impl->filter);
+    root.has("mismatch-message").into(ret->m_impl->mismatchMessage);
     root.has("one-of").into(ret->m_impl->oneOf);
     if (ret->m_impl->oneOf && ret->m_impl->oneOf->empty()) {
         return Err("Setting '{}' in mod {} - \"one-of\" may not be empty!", std::move(key), std::move(modID));
@@ -994,7 +996,10 @@ Result<std::shared_ptr<StringSettingV3>> StringSettingV3::parse(std::string key,
 Result<> StringSettingV3::isValid(std::string_view value) const {
     if (m_impl->match) {
         if (!std::regex_match(std::string(value), std::regex(*m_impl->match))) {
-            return Err("Value must match regex {}", *m_impl->match);
+            if (m_impl->mismatchMessage)
+                return Err(*m_impl->mismatchMessage);
+            else
+                return Err("Value must match regex {}", *m_impl->match);
         }
     }
     else if (m_impl->oneOf) {
