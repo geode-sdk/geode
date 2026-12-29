@@ -284,7 +284,7 @@ public:
 
     static Result<std::unique_ptr<Impl>> intoMemory() {
         auto ret = std::make_unique<Impl>();
-        ret->m_mode = MZ_OPEN_MODE_CREATE;
+        ret->m_mode = MZ_OPEN_MODE_CREATE | MZ_OPEN_MODE_WRITE;
         ret->m_srcDest = ByteVector();
         GEODE_UNWRAP(ret->init());
         return Ok(std::move(ret));
