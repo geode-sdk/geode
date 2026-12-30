@@ -119,7 +119,7 @@ namespace {
 
             [panel setDirectoryURL: [NSURL fileURLWithPath: defaultPath]];
             [panel setNameFieldStringValue: name];
-        } else if (parent.filename().has_value()) {
+        } else if (path.filename().has_value()) {
             auto name = intoNS(path.filename().value());
 
             [panel setNameFieldStringValue: name];
