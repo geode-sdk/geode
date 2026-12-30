@@ -452,8 +452,9 @@ struct CustomMenuLayer : Modify<CustomMenuLayer, MenuLayer> {
             "Missing Textures",
             "You appear to be missing textures, and the automatic texture fixer "
             "hasn't fixed the issue.\n"
-            "**<cy>Report this bug to the Geode developers</c>**. It is very likely "
-            "that your game <cr>will crash</c> until the issue is resolved.",
+            "Check your internet connection and restart the game.\n"
+            "If the issue persists, **<cy>report this bug to the Geode developers</c>**. "
+            "It is very likely that your game <cr>will crash</c> until the issue is resolved.",
             "OK",
             nullptr,
             [this](auto, bool btn2) {
