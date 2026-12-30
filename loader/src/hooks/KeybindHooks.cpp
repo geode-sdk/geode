@@ -6,6 +6,7 @@
 #include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/binding/GJKeybindManager.hpp>
 #ifdef GEODE_IS_MOBILE
+#include <Geode/binding/GameToolbox.hpp>
 #include <Geode/binding/GameSettingsLayer.hpp>
 #endif
 #include <Geode/binding/KeybindSource.hpp>
