@@ -113,11 +113,15 @@ namespace {
         if (path.isDir() || mode == file::PickMode::OpenFolder) {
             auto defaultPath = intoNS(path.string());
             [panel setDirectoryURL: [NSURL fileURLWithPath: defaultPath]];
-        } else {
+        } else if (path.parent().has_value()) {
             auto defaultPath = intoNS(path.parent().value().string());
             auto name = intoNS(path.filename().value());
 
             [panel setDirectoryURL: [NSURL fileURLWithPath: defaultPath]];
+            [panel setNameFieldStringValue: name];
+        } else if (parent.filename().has_value()) {
+            auto name = intoNS(path.filename().value());
+
             [panel setNameFieldStringValue: name];
         }
     }
