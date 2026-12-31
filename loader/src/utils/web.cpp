@@ -609,10 +609,10 @@ public:
             curl_easy_setopt(curl, CURLOPT_ALTSVC, cachePath.c_str());
         }
 
-        // ECH is experimental in curl and not considered entirely stable, we use it by default but allow it to be disabled
-        auto disableEch = Loader::get()->getLaunchFlag("disable-ech");
-        if (!disableEch) {
-            curl_easy_setopt(curl, CURLOPT_ECH, "true"); // use ECH if possible; proceed without when not
+        // ECH is experimental in curl and has issues, sometimes breaking requests
+        auto enableEch = Loader::get()->getLaunchFlag("enable-ech");
+        if (enableEch) {
+            curl_easy_setopt(curl, CURLOPT_ECH, "true");
         }
 
         // Set request method
