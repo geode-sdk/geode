@@ -1,5 +1,11 @@
 # Geode Changelog
 
+## v6.2.1
+ * Fix ECH required error causing mods to not load (5a6246b)
+ * Fix symbols from PDB files sometimes not being properly loaded (368e27e)
+ * Fix unable to write to in-memory file::Zip (#2538)
+ * Fix file picker crash on MacOS (e77991b)
+
 ## v6.2.0
  * Add `geode::utils::string::isUtf8` (4314efd)
  * Add `geode::utils::cocos::fullPathForFilename` (safe replacement for `CCFileUtils::fullPathForFilename`) (c7263c6)
