@@ -45,6 +45,17 @@ namespace geode {
     };
 
     /**
+     * Event posted whenever a mod's settings are opened. Allows mods to modify or replace
+     * the Geode UI. See the [tutorial on Geode UI modification](https://docs.geode-sdk.org/tutorials/modify-geode)
+     * for **very important notes on these events**!
+     */
+    class ModSettingsUIEvent final : public GlobalEvent<ModSettingsUIEvent, bool(Popup*& popup, Mod* mod, bool disableGeodeTheme), Mod*> {
+        public:
+        // listener params popup, mod, disableGeodeTheme
+        using GlobalEvent::GlobalEvent;
+    };
+
+    /**
      * Open the Geode mods list
      */
     GEODE_DLL void openModsList();

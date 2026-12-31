@@ -1191,7 +1191,8 @@ void ModPopup::onCancelDownload(CCObject*) {
 
 void ModPopup::onSettings(CCObject*) {
     if (auto mod = m_source.asMod()) {
-        ModSettingsPopup::create(mod)->show();
+        Popup* popup;
+        ModSettingsUIEvent(mod).send(popup, mod, false);
     }
 }
 
