@@ -170,16 +170,21 @@ namespace geode::utils::md {
         }
 
         static void parseImageSrcInto(Frame& f, std::string src) {
+            bool remote = src.starts_with("http://") || src.starts_with("https://");
             auto q = src.find('?');
             if (q != std::string::npos) {
                 std::string_view v{src};
-                auto query = v.substr(q + 1);
+                auto hash = v.find('#', q);
+                auto query = v.substr(q + 1, hash == std::string_view::npos ? std::string_view::npos : hash - q - 1);
+
+                std::string kept;
 
                 size_t pos = 0;
                 while (pos < query.size()) {
                     auto amp = query.find('&', pos);
                     auto param = query.substr(pos, amp == std::string_view::npos ? std::string_view::npos : amp - pos);
 
+                    bool ours = true;
                     auto eq = param.find('=');
                     if (eq != std::string::npos) {
                         auto key = param.substr(0, eq);
@@ -191,14 +196,27 @@ namespace geode::utils::md {
                             if (auto r = utils::numFromString<float>(val)) f.imageWidth = r.unwrap();
                         } else if (key == "height") {
                             if (auto r = utils::numFromString<float>(val)) f.imageHeight = r.unwrap();
+                        } else {
+                            ours = false;
                         }
+                    } else {
+                        ours = false;
+                    }
+
+                    if (remote && !ours && !param.empty()) {
+                        if (!kept.empty()) kept += '&';
+                        kept += param;
                     }
 
                     if (amp == std::string::npos) break;
                     pos = amp + 1;
                 }
 
-                src = src.substr(0, q);
+                if (remote) {
+                    if (!kept.empty()) kept.insert(0, 1, '?');
+                    if (hash != std::string_view::npos) kept += v.substr(hash);
+                }
+                src = src.substr(0, q) + kept;
             }
 
             if (src.starts_with("frame:")) {
