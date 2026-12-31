@@ -41,11 +41,11 @@ arc::TaskHandle<void> spawn(Lambda&& lambda, Cb&& cb) {
                 static_assert(std::is_invocable_v<Cb>, "When spawning a void future, callback must be invocable with no arguments");
 
                 // scary things
-                geode::queueInMainThread(std::move(*m_callback));
+                geode::queueInMainThread(geode::ScheduledFunction(std::in_place_type<Cb>, std::move(*m_callback)));
                 m_callback.reset();
             } else {
                 // more scary things
-                geode::queueInMainThread([cb = std::move(*m_callback), result = std::move(m_fut->m_vtable->template getOutput<Out>(&*m_fut))] mutable {
+                auto fn = [cb = std::move(*m_callback), result = std::move(m_fut->m_vtable->template getOutput<Out>(&*m_fut))] mutable {
                     if constexpr (std::is_invocable_v<Cb, Out>) {
                         cb(std::move(result));
                     } else if constexpr (std::is_invocable_v<Cb>) {
@@ -53,7 +53,8 @@ arc::TaskHandle<void> spawn(Lambda&& lambda, Cb&& cb) {
                     } else {
                         static_assert(!std::is_same_v<Cb, Cb>, "When spawning a future, callback must be invocable with the future's output or with no arguments");
                     }
-                });
+                };
+                geode::queueInMainThread(geode::ScheduledFunction(std::in_place_type<decltype(fn)>, std::move(fn)));
                 m_callback.reset();
             }
 
@@ -67,7 +68,8 @@ arc::TaskHandle<void> spawn(Lambda&& lambda, Cb&& cb) {
             if (m_callback) {
                 // Task was cancelled before it could finish, we should schedule the callback to be destroyed on main thread,
                 // because mods may do things like capture Refs, which must be destroyed on main thread
-                geode::queueInMainThread([cb = std::move(*m_callback)] {});
+                auto fn = [cb = std::move(*m_callback)] {};
+                geode::queueInMainThread(geode::ScheduledFunction(std::in_place_type<decltype(fn)>, std::move(fn)));
             }
         }
 
@@ -113,7 +115,7 @@ struct WaitForMainAwaiter : arc::Pollable<WaitForMainAwaiter<T>, PollOut> {
         m_receiver.emplace(std::move(rx));
         m_recvAwaiter.emplace(m_receiver->recv());
 
-        geode::queueInMainThread([state = m_state, func = std::forward<F>(func), tx = std::move(tx)] mutable {
+        auto fn = [state = m_state, func = std::forward<F>(func), tx = std::move(tx)] mutable {
             auto expected = State::Pending;
             if (!state->compare_exchange_strong(expected, State::Running, std::memory_order::acq_rel)) {
                 // cancelled before the function started running, simply exit
@@ -137,7 +139,8 @@ struct WaitForMainAwaiter : arc::Pollable<WaitForMainAwaiter<T>, PollOut> {
             } else {
                 complete(func());
             }
-        });
+        };
+        geode::queueInMainThread(geode::ScheduledFunction(std::in_place_type<decltype(fn)>, std::move(fn)));
     }
 
     ~WaitForMainAwaiter() {

@@ -101,7 +101,12 @@ namespace geode::modifier {
             auto offsetField = container->getField(index);
             if (!offsetField) {
                 offsetField = container->setField(
-                    index, sizeof(typename Parent::Fields), &FieldIntermediate::fieldDestructor
+                    index, sizeof(typename Parent::Fields), []() {
+                        auto fn = [](void* ptr) { FieldIntermediate::fieldDestructor(ptr); };
+                        return geode::Function<void(void*)>(
+                            std::in_place_type<decltype(fn)>, std::move(fn)
+                        );
+                    }()
                 );
 
                 FieldIntermediate::fieldConstructor(offsetField);
