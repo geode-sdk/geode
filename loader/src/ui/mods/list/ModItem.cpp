@@ -1013,6 +1013,7 @@ void ModItem::onViewError() {
                 case LoadProblem::Type::MissingDependencies: title = "Missing dependencies"; break;
                 case LoadProblem::Type::Outdated: title = "Outdated"; break;
                 case LoadProblem::Type::HasIncompatibilities: title = "Incompatibilities"; break;
+                case LoadProblem::Type::Platform: title = "Wrong Platform"; break;
             }
 
             MDPopup::create(title, std::move(*problem).message, "OK")->show();
