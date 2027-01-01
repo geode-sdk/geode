@@ -467,7 +467,7 @@ std::string_view geode::cocos::getObjectName(cocos2d::CCObject const* obj) {
 #endif
 }
 
-std::string_view cocos2d::CCObject::getObjectName() {
+std::string_view cocos2d::CCObject::getClassName() {
     return geode::cocos::getObjectName(this);
 }
 

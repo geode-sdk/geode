@@ -151,7 +151,7 @@ public:
      * @returns Demangled name of the object
      * @note Geode addition
      */
-    std::string_view getObjectName();
+    std::string_view getClassName();
 
     friend class CCAutoreleasePool;
 };
