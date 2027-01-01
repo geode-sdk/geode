@@ -904,6 +904,17 @@ public:
     GEODE_DLL CCObject* getUserObject(std::string_view id);
 
     /**
+     * Get a user-assigned CCObject with the specific ID
+     *
+     * @tparam T `cocos2d::CCObject`-based class
+     * @note Geode addition
+     */
+    template <class T>
+    auto getUserObjectExt(std::string_view id) {
+        return geode::cast::typeinfo_cast<std::remove_pointer_t<T>*>(this->getUserObject(id));
+    }
+
+    /**
      * Tethers a CCObject to the lifetime of this node.
      * @note Geode addition
      */

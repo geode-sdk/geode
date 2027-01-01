@@ -467,6 +467,10 @@ std::string_view geode::cocos::getObjectName(cocos2d::CCObject const* obj) {
 #endif
 }
 
+std::string_view cocos2d::CCObject::getClassName() {
+    return geode::cocos::getObjectName(this);
+}
+
 CCRect geode::cocos::calculateNodeCoverage(std::span<CCNode*> nodes) {
     CCRect coverage;
     for (auto child : nodes) {
