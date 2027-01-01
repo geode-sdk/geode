@@ -28,6 +28,7 @@ THE SOFTWARE.
 #include "CCDataVisitor.h"
 #include "../include/ccMacros.h"
 #include <unordered_map>
+#include <string_view>
 
 // Geode macros
 #include "../../DefaultInclude.hpp"
@@ -143,6 +144,14 @@ public:
     inline void setObjType(CCObjectType type) {
         m_eObjType = type;
     }
+
+    /**
+     * Gets this object's demangled name using RTTI. The returned name does not include 'struct' or 'class'
+     * Alias for geode::cocos::getObjectName
+     * @returns Demangled name of the object
+     * @note Geode addition
+     */
+    std::string_view getObjectName();
 
     friend class CCAutoreleasePool;
 };
