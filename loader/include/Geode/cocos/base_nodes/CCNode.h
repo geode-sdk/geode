@@ -910,7 +910,7 @@ public:
      * @note Geode addition
      */
     template <class T>
-    auto getUserObject(std::string_view id) {
+    auto getUserObjectExt(std::string_view id) {
         return geode::cast::typeinfo_cast<std::remove_pointer_t<T>*>(this->getUserObject(id));
     }
 
